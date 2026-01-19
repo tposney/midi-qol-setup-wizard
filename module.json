@@ -1,0 +1,42 @@
+{
+  "id": "midi-qol-setup-wizard",
+  "title": "Midi QOL Setup Wizard",
+  "description": "A step-by-step wizard to guide users through midi-qol configuration",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "tposney"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "midi-qol",
+        "type": "module",
+        "compatibility": {
+          "minimum": "13.0.0"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/wizard.js"
+  ],
+  "styles": [
+    "styles/wizard.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://gitlab.com/tposney/midi-qol-setup-wizard",
+  "manifest": "https://gitlab.com/tposney/midi-qol-setup-wizard/-/releases/permalink/latest/downloads/module.json",
+  "download": "https://gitlab.com/tposney/midi-qol-setup-wizard/-/releases/permalink/latest/downloads/midi-qol-setup-wizard.zip"
+}

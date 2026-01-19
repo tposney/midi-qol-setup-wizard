@@ -1,0 +1,116 @@
+/**
+ * Module definitions for the modules tab
+ * minVersion is the minimum version required for midi-qol compatibility
+ */
+export const MODULE_DEFINITIONS = {
+  required: [
+    { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib", minVersion: "0.0" },
+    { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
+    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "13.0.4" }
+  ],
+  recommended: [
+    { id: "times-up", name: "Times Up", description: "midi-qol-setup-wizard.Modules.times-up", minVersion: "13.0.0" },
+    { id: "dfreds-convenient-effects", name: "DFreds Convenient Effects", description: "midi-qol-setup-wizard.Modules.dfreds-convenient-effects", minVersion: "5.0.4" },
+    { id: "dice-so-nice", name: "Dice So Nice!", description: "midi-qol-setup-wizard.Modules.dice-so-nice", minVersion: "4.1.1" },
+    { id: "autoanimations", name: "Automated Animations", description: "midi-qol-setup-wizard.Modules.autoanimations", minVersion: "3.2.991" },
+    { id: "ActiveAuras", name: "Active Auras", description: "midi-qol-setup-wizard.Modules.ActiveAuras", minVersion: "0.4.13" },
+    { id: "auraeffects", name: "Aura Effects", description: "midi-qol-setup-wizard.Modules.auraeffects", minVersion: "1.3.4" },
+    { id: "hide-npc-names", name: "Hide NPC Names", description: "midi-qol-setup-wizard.Modules.hide-npc-names", minVersion: "0.0" },
+    { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "1.3.0" },
+    { id: "gambits-premades", name: "Gambit's Premades", description: "midi-qol-setup-wizard.Modules.gambits-premades", minVersion: "2.0.1" },
+    { id: "midi-item-showcase-community", name: "Midi Item Showcase", description: "midi-qol-setup-wizard.Modules.midi-item-showcase-community", minVersion: "1.5" }
+  ],
+  savingThrows: [
+    { id: "monks-tokenbar", name: "Monk's TokenBar", description: "midi-qol-setup-wizard.Modules.monks-tokenbar", minVersion: "1.0.55" },
+    { id: "epic-rolls-5e", name: "Ripper's Epic Rolls", description: "midi-qol-setup-wizard.Modules.epic-rolls-5e", minVersion: "3.1.1" },
+    { id: "flash-rolls-5e", name: "Flash Rolls", description: "midi-qol-setup-wizard.Modules.flash-rolls-5e", minVersion: "1.13.1" }
+  ],
+  cover: [
+    { id: "simplecover5e", name: "Simple Cover 5e", description: "midi-qol-setup-wizard.Modules.simplecover5e", minVersion: "1.3.1" },
+    { id: "levelsautocover", name: "Levels Auto Cover", description: "midi-qol-setup-wizard.Modules.levelsautocover", minVersion: "1.4" },
+    { id: "tokencover", name: "Alternative Token Cover", description: "midi-qol-setup-wizard.Modules.tokencover", minVersion: "0.6.0" }
+  ],
+  optional: [
+    { id: "levels", name: "Levels", description: "midi-qol-setup-wizard.Modules.levels", category: "3d", minVersion: "6.0.0" },
+    { id: "levelsvolumetrictemplates", name: "Levels Volumetric Templates", description: "midi-qol-setup-wizard.Modules.levelsvolumetrictemplates", category: "3d", minVersion: "0.0.0" },
+    { id: "walledtemplates", name: "Walled Templates", description: "midi-qol-setup-wizard.Modules.walledtemplates", category: "templates", minVersion: "0.0.0" },
+    { id: "perceptive", name: "Perceptive", description: "midi-qol-setup-wizard.Modules.perceptive", category: "vision", minVersion: "3.2.1" },
+    { id: "vision-5e", name: "Vision 5e", description: "midi-qol-setup-wizard.Modules.vision-5e", category: "vision", minVersion: "3.0.6" }
+  ]
+};
+
+/**
+ * Automation profiles that cascade to all steps
+ */
+export const AUTOMATION_PROFILES = {
+  full: {
+    label: "midi-qol-setup-wizard.Profiles.Full",
+    description: "midi-qol-setup-wizard.Profiles.FullDesc",
+    defaults: {
+      targeting: "auto",
+      checkHits: "standard",
+      saves: "auto",
+      damage: "auto",
+      concentration: "full",
+      display: "full",
+      rules: "standard"
+    },
+    // Setting defaults for inline settings
+    settingDefaults: {
+      checkHits: {
+        autoCheckHit: "all",
+        checkFlanking: "midiFlanking",
+        coverCalculation: "none"
+      },
+      saves: {
+        autoCheckSaves: "allShow"
+      }
+    }
+  },
+  semi: {
+    label: "midi-qol-setup-wizard.Profiles.Semi",
+    description: "midi-qol-setup-wizard.Profiles.SemiDesc",
+    defaults: {
+      targeting: "mixed",
+      checkHits: "standard",
+      saves: "player",
+      damage: "click",
+      concentration: "prompt",
+      display: "full",
+      rules: "standard"
+    },
+    settingDefaults: {
+      checkHits: {
+        autoCheckHit: "all",
+        checkFlanking: "off",
+        coverCalculation: "none"
+      },
+      saves: {
+        autoCheckSaves: "allShow"
+      }
+    }
+  },
+  minimal: {
+    label: "midi-qol-setup-wizard.Profiles.Minimal",
+    description: "midi-qol-setup-wizard.Profiles.MinimalDesc",
+    defaults: {
+      targeting: "manual",
+      checkHits: "standard",
+      saves: "player",
+      damage: "card",
+      concentration: "manual",
+      display: "limited",
+      rules: "standard"
+    },
+    settingDefaults: {
+      checkHits: {
+        autoCheckHit: "none",
+        checkFlanking: "off",
+        coverCalculation: "none"
+      },
+      saves: {
+        autoCheckSaves: "none"
+      }
+    }
+  }
+};

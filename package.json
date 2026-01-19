@@ -1,0 +1,14 @@
+{
+  "name": "midi-qol-setup-wizard",
+  "version": "1.0.0",
+  "description": "A step-by-step wizard to guide users through midi-qol configuration",
+  "type": "module",
+  "scripts": {
+    "zip": "gulp zip",
+    "tags": "gulp tags"
+  },
+  "devDependencies": {
+    "gulp": "^5.0.0",
+    "gulp-zip": "^6.0.0"
+  }
+}

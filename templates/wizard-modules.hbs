@@ -1,0 +1,201 @@
+{{!-- Modules list step --}}
+<section class="wizard-modules">
+  {{#unless modules.allRequiredActive}}
+  <div class="wizard-modules-warning">
+    <i class="fas fa-exclamation-triangle"></i>
+    {{localize "midi-qol-setup-wizard.Modules.RequiredWarning"}}
+  </div>
+  {{/unless}}
+
+  {{#if modules.cprActive}}
+  <div class="wizard-modules-info">
+    <i class="fas fa-info-circle"></i>
+    {{localize "midi-qol-setup-wizard.Modules.CPRActiveInfo"}}
+  </div>
+  {{/if}}
+
+  <div class="wizard-modules-section">
+    <h3 class="modules-section-title">
+      <i class="fas fa-exclamation-circle"></i>
+      {{localize "midi-qol-setup-wizard.Modules.Required"}}
+    </h3>
+    <div class="modules-list">
+      {{#each modules.required}}
+      <div class="module-item {{#if active}}{{#if outdated}}outdated{{else}}active{{/if}}{{else}}inactive{{/if}}">
+        <div class="module-status">
+          {{#if outdated}}
+          <i class="fas fa-exclamation-triangle"></i>
+          {{else if active}}
+          <i class="fas fa-check-circle"></i>
+          {{else}}
+          <i class="fas fa-times-circle"></i>
+          {{/if}}
+        </div>
+        <div class="module-info">
+          <span class="module-name">{{name}}</span>
+          <span class="module-description">{{description}}</span>
+        </div>
+        <div class="module-badge">
+          {{#if outdated}}
+          <span class="badge outdated">{{localize "midi-qol-setup-wizard.Modules.OutOfDate"}}</span>
+          {{else if active}}
+          <span class="badge active">{{localize "midi-qol-setup-wizard.Modules.Active"}}</span>
+          {{else if installed}}
+          <span class="badge installed">{{localize "midi-qol-setup-wizard.Modules.Installed"}}</span>
+          {{else}}
+          <span class="badge missing">{{localize "midi-qol-setup-wizard.Modules.NotInstalled"}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="wizard-modules-section">
+    <h3 class="modules-section-title">
+      <i class="fas fa-star"></i>
+      {{localize "midi-qol-setup-wizard.Modules.Recommended"}}
+    </h3>
+    <div class="modules-list">
+      {{#each modules.recommended}}
+      <div class="module-item {{#if active}}{{#if outdated}}outdated{{else}}active{{/if}}{{else}}inactive{{/if}}">
+        <div class="module-status">
+          {{#if outdated}}
+          <i class="fas fa-exclamation-triangle"></i>
+          {{else if active}}
+          <i class="fas fa-check-circle"></i>
+          {{else}}
+          <i class="far fa-circle"></i>
+          {{/if}}
+        </div>
+        <div class="module-info">
+          <span class="module-name">{{name}}</span>
+          <span class="module-description">{{description}}</span>
+        </div>
+        <div class="module-badge">
+          {{#if outdated}}
+          <span class="badge outdated">{{localize "midi-qol-setup-wizard.Modules.OutOfDate"}}</span>
+          {{else if active}}
+          <span class="badge active">{{localize "midi-qol-setup-wizard.Modules.Active"}}</span>
+          {{else if installed}}
+          <span class="badge installed">{{localize "midi-qol-setup-wizard.Modules.Installed"}}</span>
+          {{else}}
+          <span class="badge missing">{{localize "midi-qol-setup-wizard.Modules.NotInstalled"}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="wizard-modules-section">
+    <h3 class="modules-section-title">
+      <i class="fas fa-dice-d20"></i>
+      {{localize "midi-qol-setup-wizard.Modules.SavingThrows"}}
+    </h3>
+    <div class="modules-list">
+      {{#each modules.savingThrows}}
+      <div class="module-item {{#if active}}{{#if outdated}}outdated{{else}}active{{/if}}{{else}}inactive{{/if}}">
+        <div class="module-status">
+          {{#if outdated}}
+          <i class="fas fa-exclamation-triangle"></i>
+          {{else if active}}
+          <i class="fas fa-check-circle"></i>
+          {{else}}
+          <i class="far fa-circle"></i>
+          {{/if}}
+        </div>
+        <div class="module-info">
+          <span class="module-name">{{name}}</span>
+          <span class="module-description">{{description}}</span>
+        </div>
+        <div class="module-badge">
+          {{#if outdated}}
+          <span class="badge outdated">{{localize "midi-qol-setup-wizard.Modules.OutOfDate"}}</span>
+          {{else if active}}
+          <span class="badge active">{{localize "midi-qol-setup-wizard.Modules.Active"}}</span>
+          {{else if installed}}
+          <span class="badge installed">{{localize "midi-qol-setup-wizard.Modules.Installed"}}</span>
+          {{else}}
+          <span class="badge missing">{{localize "midi-qol-setup-wizard.Modules.NotInstalled"}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="wizard-modules-section">
+    <h3 class="modules-section-title">
+      <i class="fas fa-shield-alt"></i>
+      {{localize "midi-qol-setup-wizard.Modules.Cover"}}
+    </h3>
+    <div class="modules-list">
+      {{#each modules.cover}}
+      <div class="module-item {{#if active}}{{#if outdated}}outdated{{else}}active{{/if}}{{else}}inactive{{/if}}">
+        <div class="module-status">
+          {{#if outdated}}
+          <i class="fas fa-exclamation-triangle"></i>
+          {{else if active}}
+          <i class="fas fa-check-circle"></i>
+          {{else}}
+          <i class="far fa-circle"></i>
+          {{/if}}
+        </div>
+        <div class="module-info">
+          <span class="module-name">{{name}}</span>
+          <span class="module-description">{{description}}</span>
+        </div>
+        <div class="module-badge">
+          {{#if outdated}}
+          <span class="badge outdated">{{localize "midi-qol-setup-wizard.Modules.OutOfDate"}}</span>
+          {{else if active}}
+          <span class="badge active">{{localize "midi-qol-setup-wizard.Modules.Active"}}</span>
+          {{else if installed}}
+          <span class="badge installed">{{localize "midi-qol-setup-wizard.Modules.Installed"}}</span>
+          {{else}}
+          <span class="badge missing">{{localize "midi-qol-setup-wizard.Modules.NotInstalled"}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="wizard-modules-section">
+    <h3 class="modules-section-title">
+      <i class="fas fa-puzzle-piece"></i>
+      {{localize "midi-qol-setup-wizard.Modules.Optional"}}
+    </h3>
+    <div class="modules-list">
+      {{#each modules.optional}}
+      <div class="module-item {{#if active}}{{#if outdated}}outdated{{else}}active{{/if}}{{else}}inactive{{/if}}">
+        <div class="module-status">
+          {{#if outdated}}
+          <i class="fas fa-exclamation-triangle"></i>
+          {{else if active}}
+          <i class="fas fa-check-circle"></i>
+          {{else}}
+          <i class="far fa-circle"></i>
+          {{/if}}
+        </div>
+        <div class="module-info">
+          <span class="module-name">{{name}}</span>
+          <span class="module-description">{{description}}</span>
+        </div>
+        <div class="module-badge">
+          {{#if outdated}}
+          <span class="badge outdated">{{localize "midi-qol-setup-wizard.Modules.OutOfDate"}}</span>
+          {{else if active}}
+          <span class="badge active">{{localize "midi-qol-setup-wizard.Modules.Active"}}</span>
+          {{else if installed}}
+          <span class="badge installed">{{localize "midi-qol-setup-wizard.Modules.Installed"}}</span>
+          {{else}}
+          <span class="badge missing">{{localize "midi-qol-setup-wizard.Modules.NotInstalled"}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,238 @@
+<div class="wizard-container">
+  <header class="wizard-header">
+    <div class="wizard-header-top">
+      <div class="wizard-nav-left">
+        {{#unless isFirstStep}}
+        <button type="button" class="wizard-prev">
+          <i class="fas fa-chevron-left"></i>
+          {{localize "midi-qol-setup-wizard.Previous"}}
+        </button>
+        {{/unless}}
+      </div>
+      <div class="wizard-progress">
+        <span class="progress-text">{{localize "midi-qol-setup-wizard.Step"}} {{currentStep}} / {{totalSteps}}</span>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: {{progressPercent}}%"></div>
+        </div>
+      </div>
+      <div class="wizard-nav-right">
+        {{#if isLastStep}}
+        <button type="button" class="wizard-finish">
+          <i class="fas fa-check"></i>
+          {{localize "midi-qol-setup-wizard.Finish"}}
+        </button>
+        {{else}}
+        <button type="button" class="wizard-next">
+          {{localize "midi-qol-setup-wizard.Next"}}
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        {{/if}}
+      </div>
+    </div>
+    <h2>{{step.title}}</h2>
+    <p class="wizard-description">{{step.description}}</p>
+  </header>
+
+  {{#if hasCPRWarnings}}
+  <div class="wizard-cpr-warnings">
+    <div class="cpr-warning-header">
+      <i class="fas fa-exclamation-triangle"></i>
+      {{localize "midi-qol-setup-wizard.CPRWarning.Title"}}
+    </div>
+    <ul class="cpr-warning-list">
+      {{#each cprWarnings}}
+      <li class="cpr-warning-item">{{this.message}}</li>
+      {{/each}}
+    </ul>
+    <div class="cpr-warning-footer">
+      {{localize "midi-qol-setup-wizard.CPRWarning.MayCauseIssues"}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if isModulesStep}}
+  {{> "midi-qol-setup-wizard.wizard-modules"}}
+  {{else if useDropdown}}
+  {{!-- Dropdown-based step (like Profile) --}}
+  <section class="wizard-dropdown-section">
+    <div class="wizard-dropdown-row">
+      <label class="wizard-dropdown-label">{{localize "midi-qol-setup-wizard.AutomationLevel"}}</label>
+      <select class="wizard-dropdown-select profile-dropdown">
+        {{#each dropdownOptions}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </section>
+
+  {{#if hasProfileDropdowns}}
+  <section class="wizard-profile-dropdowns">
+    {{#each profileDropdowns}}
+    <div class="wizard-profile-dropdown-row">
+      <div class="profile-dropdown-info">
+        <span class="profile-dropdown-label">{{label}}</span>
+        {{#if description}}<span class="profile-dropdown-description">{{description}}</span>{{/if}}
+      </div>
+      <select class="wizard-profile-dropdown" data-dropdown="{{id}}">
+        {{#each options}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+  {{else}}
+  {{!-- Radio button choices --}}
+  <section class="wizard-choices">
+    {{#each step.choices}}
+    <div class="wizard-choice {{#if selected}}selected{{/if}}" data-value="{{value}}">
+      <div class="choice-radio">
+        <i class="{{#if selected}}fas fa-circle-dot{{else}}far fa-circle{{/if}}"></i>
+      </div>
+      <div class="choice-content">
+        <h3 class="choice-label">{{label}}</h3>
+        <p class="choice-description">{{description}}</p>
+      </div>
+    </div>
+    {{/each}}
+    {{!-- Custom choice - shown when detailed settings are modified (unless hideCustomChoice is set) --}}
+    {{#unless hideCustomChoice}}
+    <div class="wizard-choice {{#if isCustom}}selected{{/if}}" data-value="custom">
+      <div class="choice-radio">
+        <i class="{{#if isCustom}}fas fa-circle-dot{{else}}far fa-circle{{/if}}"></i>
+      </div>
+      <div class="choice-content">
+        <h3 class="choice-label">{{localize "midi-qol-setup-wizard.Custom"}}</h3>
+        <p class="choice-description">{{localize "midi-qol-setup-wizard.CustomDesc"}}</p>
+      </div>
+    </div>
+    {{/unless}}
+  </section>
+  {{/if}}
+
+  {{!-- Checkbox options (for steps like Workflow with reactions/bleeding) --}}
+  {{#if hasCheckboxOptions}}
+  <section class="wizard-checkbox-options">
+    {{#each checkboxOptions}}
+    <label class="wizard-checkbox-option-label">
+      <input type="checkbox" class="wizard-checkbox-option" data-checkbox="{{id}}" {{#if checked}}checked{{/if}}>
+      <div class="checkbox-content">
+        <span class="checkbox-label">{{label}}</span>
+        <span class="checkbox-description">{{description}}</span>
+      </div>
+    </label>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{!-- Inline settings (always visible, not just in detailed mode) --}}
+  {{#if hasInlineSettings}}
+  <section class="wizard-inline-settings">
+    {{#each inlineSettings}}
+    <div class="inline-setting">
+      <label class="inline-setting-label">{{label}}</label>
+      {{#if (eq type "select")}}
+      <select class="inline-setting-control detailed-setting-control" data-setting="{{key}}">
+        {{#each options}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+      {{else if (eq type "boolean")}}
+      <input type="checkbox" class="inline-setting-control detailed-setting-control" data-setting="{{key}}" {{#if checked}}checked{{/if}}>
+      {{else if (eq type "number")}}
+      <input type="number" class="inline-setting-control detailed-setting-control" data-setting="{{key}}" value="{{value}}">
+      {{/if}}
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{!-- Secondary choices (for steps like Targeting with target confirmation) --}}
+  {{#if hasSecondaryChoices}}
+  <section class="wizard-secondary-choices">
+    <h3 class="secondary-choices-title">{{secondaryChoices.title}}</h3>
+    <div class="secondary-choices-list">
+      {{#each secondaryChoices.choices}}
+      <div class="wizard-secondary-choice {{#if selected}}selected{{/if}}" data-value="{{value}}">
+        <div class="choice-radio">
+          <i class="{{#if selected}}fas fa-circle-dot{{else}}far fa-circle{{/if}}"></i>
+        </div>
+        <div class="choice-content">
+          <h4 class="choice-label">{{label}}</h4>
+          <p class="choice-description">{{description}}</p>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if detailedMode}}
+  <section class="wizard-detailed">
+    {{#unless hideDetailedToggle}}
+    <h3>{{localize "midi-qol-setup-wizard.DetailedSettings"}}</h3>
+    <p class="detailed-hint">{{localize "midi-qol-setup-wizard.DetailedHint"}}</p>
+    {{/unless}}
+    {{#if hasSections}}
+    {{!-- Sectioned layout --}}
+    {{#each detailedSections}}
+    <div class="detailed-section">
+      <h4 class="detailed-section-title">{{title}}</h4>
+      <div class="detailed-settings-form">
+        {{#each settings}}
+        <div class="form-group detailed-setting">
+          <label>{{label}}</label>
+          {{#if (eq type "boolean")}}
+          <input type="checkbox" class="detailed-setting-control" data-setting="{{key}}" {{#if checked}}checked{{/if}}>
+          {{else if (eq type "select")}}
+          <select class="detailed-setting-control" data-setting="{{key}}">
+            {{#each options}}
+            <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+          {{else if (eq type "number")}}
+          <input type="number" class="detailed-setting-control" data-setting="{{key}}" value="{{value}}">
+          {{/if}}
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+    {{else}}
+    {{!-- Flat layout --}}
+    <div class="detailed-settings-form">
+      {{#each detailedSettings}}
+      <div class="form-group detailed-setting">
+        <label>{{label}}</label>
+        {{#if (eq type "boolean")}}
+        <input type="checkbox" class="detailed-setting-control" data-setting="{{key}}" {{#if checked}}checked{{/if}}>
+        {{else if (eq type "select")}}
+        <select class="detailed-setting-control" data-setting="{{key}}">
+          {{#each options}}
+          <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+          {{/each}}
+        </select>
+        {{else if (eq type "number")}}
+        <input type="number" class="detailed-setting-control" data-setting="{{key}}" value="{{value}}">
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  <footer class="wizard-footer">
+    {{#unless hideDetailedToggle}}
+    <button type="button" class="wizard-detailed-toggle">
+      <i class="fas fa-cogs"></i>
+      {{#if detailedMode}}
+      {{localize "midi-qol-setup-wizard.HideDetailed"}}
+      {{else}}
+      {{localize "midi-qol-setup-wizard.ShowDetailed"}}
+      {{/if}}
+    </button>
+    {{/unless}}
+  </footer>
+</div>

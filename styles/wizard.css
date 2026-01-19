@@ -1,0 +1,724 @@
+.midi-setup-wizard {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+}
+
+.midi-setup-wizard .window-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wizard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Header */
+.wizard-header {
+  text-align: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border-light-primary);
+  flex-shrink: 0;
+}
+
+.wizard-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.wizard-nav-left,
+.wizard-nav-right {
+  flex: 0 0 auto;
+  min-width: 100px;
+}
+
+.wizard-nav-left {
+  text-align: left;
+}
+
+.wizard-nav-right {
+  text-align: right;
+}
+
+.wizard-header h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  color: var(--color-text-primary);
+}
+
+.wizard-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Progress bar */
+.wizard-progress {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.progress-text {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--color-bg-option);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-border-highlight);
+  transition: width 0.3s ease;
+}
+
+/* Dropdown section (for Profile step) */
+.wizard-dropdown-section {
+  padding: 1rem;
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+}
+
+.wizard-dropdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wizard-dropdown-label {
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.wizard-dropdown-select {
+  min-width: 200px;
+}
+
+/* Profile dropdowns section */
+.wizard-profile-dropdowns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+  flex-shrink: 0;
+}
+
+.wizard-profile-dropdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+
+.wizard-profile-dropdown-row:hover {
+  background: var(--color-bg-btn);
+}
+
+.profile-dropdown-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-dropdown-label {
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+}
+
+.profile-dropdown-description {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.15rem;
+}
+
+.wizard-profile-dropdown {
+  flex-shrink: 0;
+  width: 90px;
+  min-width: 90px;
+  max-width: 90px;
+}
+
+/* Custom state styling for profile dropdowns */
+.wizard-profile-dropdown option[value="custom"] {
+  font-style: italic;
+  color: var(--color-level-warning);
+}
+
+/* Choices */
+.wizard-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wizard-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 2px solid var(--color-border-light-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wizard-choice:hover {
+  border-color: var(--color-border-highlight);
+  background: var(--color-bg-option);
+}
+
+.wizard-choice.selected {
+  border-color: var(--color-border-highlight);
+  background: color-mix(in srgb, var(--color-border-highlight) 10%, transparent);
+}
+
+/* Custom choice - dimmed when not selected, different color when selected */
+.wizard-choice[data-value="custom"] {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.wizard-choice[data-value="custom"]:hover {
+  opacity: 0.8;
+  cursor: default;
+}
+
+.wizard-choice[data-value="custom"].selected {
+  opacity: 1;
+  border-style: solid;
+  border-color: var(--color-level-warning);
+  background: color-mix(in srgb, var(--color-level-warning) 10%, transparent);
+}
+
+.choice-radio {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  color: var(--color-text-secondary);
+  padding-top: 0.1rem;
+}
+
+.wizard-choice.selected .choice-radio {
+  color: var(--color-border-highlight);
+}
+
+.choice-content {
+  flex: 1;
+}
+
+.choice-label {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.choice-description {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Checkbox options section */
+.wizard-checkbox-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+}
+
+.wizard-checkbox-option-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.wizard-checkbox-option-label:hover {
+  background: var(--color-bg-btn);
+}
+
+.wizard-checkbox-option {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.1rem;
+  cursor: pointer;
+}
+
+.checkbox-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.checkbox-label {
+  font-weight: bold;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+}
+
+.checkbox-description {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.25rem;
+}
+
+/* Inline settings section */
+.wizard-inline-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+}
+
+.inline-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.inline-setting-label {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.inline-setting-control {
+  min-width: 120px;
+  max-width: 200px;
+}
+
+/* Secondary choices section */
+.wizard-secondary-choices {
+  padding: 0.75rem;
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+}
+
+.secondary-choices-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.secondary-choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wizard-secondary-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid var(--color-border-light-tertiary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wizard-secondary-choice:hover {
+  border-color: var(--color-border-highlight);
+  background: color-mix(in srgb, var(--color-bg-btn) 50%, transparent);
+}
+
+.wizard-secondary-choice.selected {
+  border-color: var(--color-border-highlight);
+  background: color-mix(in srgb, var(--color-border-highlight) 10%, transparent);
+}
+
+.wizard-secondary-choice .choice-radio {
+  font-size: 1rem;
+}
+
+.wizard-secondary-choice.selected .choice-radio {
+  color: var(--color-border-highlight);
+}
+
+.wizard-secondary-choice .choice-label {
+  font-size: 0.9rem;
+  margin: 0 0 0.15rem 0;
+}
+
+.wizard-secondary-choice .choice-description {
+  font-size: 0.8rem;
+}
+
+/* Detailed mode */
+.wizard-detailed {
+  padding: 1rem;
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+  max-height: 300px;
+  overflow-y: auto;
+  flex-shrink: 1;
+}
+
+.wizard-detailed h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+
+.detailed-hint {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+/* Detailed sections */
+.detailed-section {
+  margin-bottom: 1rem;
+}
+
+.detailed-section:last-child {
+  margin-bottom: 0;
+}
+
+.detailed-section-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--color-text-primary);
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-border-light-tertiary);
+}
+
+.detailed-settings-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.detailed-setting {
+  display: contents;
+}
+
+.detailed-setting label {
+  font-size: 0.85rem;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detailed-setting select {
+  width: 200px;
+}
+
+.detailed-setting input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  justify-self: end;
+}
+
+.detailed-setting input[type="number"] {
+  width: 80px;
+  justify-self: end;
+}
+
+/* Footer */
+.wizard-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border-light-primary);
+  flex-shrink: 0;
+  margin-top: auto;
+  background: var(--color-bg-base);
+}
+
+/* Button styles for wizard */
+.wizard-container button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.wizard-detailed-toggle {
+  background: var(--color-bg-option);
+  color: var(--color-text-secondary);
+}
+
+.wizard-detailed-toggle:hover {
+  background: var(--color-bg-btn);
+  color: var(--color-text-primary);
+}
+
+.wizard-prev {
+  background: var(--color-bg-option);
+  color: var(--color-text-primary);
+}
+
+.wizard-prev:hover {
+  background: var(--color-bg-btn);
+}
+
+.wizard-next,
+.wizard-finish {
+  background: var(--color-border-highlight);
+  color: var(--color-text-light-primary);
+}
+
+.wizard-next:hover,
+.wizard-finish:hover {
+  filter: brightness(1.1);
+}
+
+.wizard-finish {
+  background: var(--color-level-success);
+}
+
+/* Modules section */
+.wizard-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.wizard-modules-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: color-mix(in srgb, var(--color-level-error) 15%, transparent);
+  border: 1px solid var(--color-level-error);
+  border-radius: 6px;
+  color: var(--color-level-error);
+  font-weight: bold;
+}
+
+.wizard-modules-warning i {
+  font-size: 1.25rem;
+}
+
+.wizard-modules-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: color-mix(in srgb, var(--color-border-highlight) 15%, transparent);
+  border: 1px solid var(--color-border-highlight);
+  border-radius: 6px;
+  color: var(--color-text-primary);
+}
+
+.wizard-modules-info i {
+  font-size: 1.25rem;
+  color: var(--color-border-highlight);
+}
+
+/* CPR Compatibility Warnings */
+.wizard-cpr-warnings {
+  background: color-mix(in srgb, var(--color-level-warning) 15%, transparent);
+  border: 1px solid var(--color-level-warning);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.cpr-warning-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: bold;
+  color: var(--color-level-warning);
+  margin-bottom: 0.5rem;
+}
+
+.cpr-warning-header i {
+  font-size: 1.1rem;
+}
+
+.cpr-warning-list {
+  margin: 0 0 0.5rem 0;
+  padding-left: 1.5rem;
+  list-style-type: disc;
+}
+
+.cpr-warning-item {
+  color: var(--color-text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.cpr-warning-footer {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.wizard-modules-section {
+  background: var(--color-bg-option);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-light-tertiary);
+  padding: 0.75rem;
+}
+
+.modules-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem 0;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--color-text-primary);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border-light-tertiary);
+}
+
+.modules-section-title i {
+  color: var(--color-text-secondary);
+}
+
+.modules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.module-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.module-item:hover {
+  background: var(--color-bg-btn);
+}
+
+.module-item.inactive {
+  opacity: 0.7;
+}
+
+.module-status {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.module-item.active .module-status {
+  color: var(--color-level-success);
+}
+
+.module-item.inactive .module-status {
+  color: var(--color-text-secondary);
+}
+
+/* Required modules that are inactive show error color */
+.wizard-modules-section:first-of-type .module-item.inactive .module-status {
+  color: var(--color-level-error);
+}
+
+.module-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.module-name {
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+}
+
+.module-description {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.module-badge {
+  flex-shrink: 0;
+}
+
+.module-badge .badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.module-badge .badge.active {
+  background: color-mix(in srgb, var(--color-level-success) 20%, transparent);
+  color: var(--color-level-success);
+}
+
+.module-badge .badge.installed {
+  background: color-mix(in srgb, var(--color-level-warning) 20%, transparent);
+  color: var(--color-level-warning);
+}
+
+.module-badge .badge.missing {
+  background: color-mix(in srgb, var(--color-text-secondary) 20%, transparent);
+  color: var(--color-text-secondary);
+}
+
+.module-badge .badge.outdated {
+  background: color-mix(in srgb, var(--color-level-warning) 20%, transparent);
+  color: var(--color-level-warning);
+}
+
+.module-item.outdated .module-status {
+  color: var(--color-level-warning);
+}
