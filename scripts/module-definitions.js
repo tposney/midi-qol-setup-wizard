@@ -4,21 +4,27 @@
  */
 export const MODULE_DEFINITIONS = {
   required: [
+    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "13.0.38" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib", minVersion: "0.0" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
     { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "13.0.4" }
   ],
-  recommended: [
-    { id: "times-up", name: "Times Up", description: "midi-qol-setup-wizard.Modules.times-up", minVersion: "13.0.0" },
-    { id: "dfreds-convenient-effects", name: "DFreds Convenient Effects", description: "midi-qol-setup-wizard.Modules.dfreds-convenient-effects", minVersion: "5.0.4" },
+  featureSupport: [
+    { id: "chatlog-prune", name: "Chat Log Prune", description: "midi-qol-setup-wizard.Modules.chatlog-prune", minVersion: "1.0.1", recommended: true },
+    { id: "times-up", name: "Times Up", description: "midi-qol-setup-wizard.Modules.times-up", minVersion: "13.0.0", recommended: true },
+    { id: "ActiveAuras", name: "Active Auras", description: "midi-qol-setup-wizard.Modules.ActiveAuras", minVersion: "0.4.13", exclusive: "aura" },
+    { id: "auraeffects", name: "Aura Effects", description: "midi-qol-setup-wizard.Modules.auraeffects", minVersion: "1.3.4", exclusive: "aura", recommended: true },
+    { id: "effectmacro", name: "Effect Macro", description: "midi-qol-setup-wizard.Modules.effectmacro", minVersion: "13.0.0" },
+    { id: "hide-npc-names", name: "Hide NPC Names", description: "midi-qol-setup-wizard.Modules.hide-npc-names", minVersion: "0.0", recommended: true },
     { id: "dice-so-nice", name: "Dice So Nice!", description: "midi-qol-setup-wizard.Modules.dice-so-nice", minVersion: "4.1.1" },
     { id: "autoanimations", name: "Automated Animations", description: "midi-qol-setup-wizard.Modules.autoanimations", minVersion: "3.2.991" },
-    { id: "ActiveAuras", name: "Active Auras", description: "midi-qol-setup-wizard.Modules.ActiveAuras", minVersion: "0.4.13" },
-    { id: "auraeffects", name: "Aura Effects", description: "midi-qol-setup-wizard.Modules.auraeffects", minVersion: "1.3.4" },
-    { id: "hide-npc-names", name: "Hide NPC Names", description: "midi-qol-setup-wizard.Modules.hide-npc-names", minVersion: "0.0" },
+    { id: "tidy5e-sheet", name: "Tidy 5e Sheet", description: "midi-qol-setup-wizard.Modules.tidy5e-sheet", minVersion: "10.0.0" }
+  ],
+  automationLibraries: [
     { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "1.3.0" },
     { id: "gambits-premades", name: "Gambit's Premades", description: "midi-qol-setup-wizard.Modules.gambits-premades", minVersion: "2.0.1" },
-    { id: "midi-item-showcase-community", name: "Midi Item Showcase", description: "midi-qol-setup-wizard.Modules.midi-item-showcase-community", minVersion: "1.5" }
+    { id: "midi-item-showcase-community", name: "Midi Item Showcase", description: "midi-qol-setup-wizard.Modules.midi-item-showcase-community", minVersion: "1.5" },
+    { id: "dfreds-convenient-effects", name: "DFreds Convenient Effects", description: "midi-qol-setup-wizard.Modules.dfreds-convenient-effects", minVersion: "5.0.4" }
   ],
   savingThrows: [
     { id: "monks-tokenbar", name: "Monk's TokenBar", description: "midi-qol-setup-wizard.Modules.monks-tokenbar", minVersion: "1.0.55" },
@@ -74,7 +80,7 @@ export const AUTOMATION_PROFILES = {
       targeting: "mixed",
       checkHits: "standard",
       saves: "player",
-      damage: "click",
+      damage: "card",
       concentration: "prompt",
       display: "full",
       rules: "standard"

@@ -1,0 +1,35 @@
+{{!--
+  Reusable radio choice partial
+
+  Expected context:
+  - value: choice value for data-value attribute
+  - selected: boolean indicating if this choice is selected
+  - label: display label for the choice
+  - description: description text
+  - inlineSettingData: (optional) inline setting configuration
+    - key: setting key
+    - options: object {value: localizationKey}
+    - currentValue: currently selected value
+  - choiceClass: (optional) additional CSS class, defaults to "wizard-choice"
+  - labelTag: (optional) heading tag to use, defaults to "h3"
+--}}
+<div class="{{#if choiceClass}}{{choiceClass}}{{else}}wizard-choice{{/if}} {{#if selected}}selected{{/if}}" data-value="{{value}}">
+  <div class="choice-radio">
+    <i class="{{#if selected}}fas fa-circle-dot{{else}}far fa-circle{{/if}}"></i>
+  </div>
+  <div class="choice-content">
+    {{#if (eq labelTag "h4")}}
+    <h4 class="choice-label">{{label}}</h4>
+    {{else}}
+    <h3 class="choice-label">{{label}}</h3>
+    {{/if}}
+    <p class="choice-description">{{description}}</p>
+    {{#if inlineSettingData}}
+    <div class="choice-inline-setting">
+      <select class="choice-inline-setting-control" data-setting="{{inlineSettingData.key}}">
+        {{selectOptions inlineSettingData.options selected=inlineSettingData.currentValue localize=true}}
+      </select>
+    </div>
+    {{/if}}
+  </div>
+</div>

@@ -1,0 +1,14 @@
+{{!--
+  Inline settings section (always visible, not just in detailed mode)
+
+  Expected context:
+  - inlineSettings: array of setting objects with type, key, label, options, etc.
+--}}
+<section class="wizard-inline-settings">
+  {{#each inlineSettings}}
+  <div class="inline-setting">
+    <label class="inline-setting-label">{{label}}</label>
+    {{> "midi-qol-setup-wizard.form-control" controlClass="inline-setting-control detailed-setting-control"}}
+  </div>
+  {{/each}}
+</section>

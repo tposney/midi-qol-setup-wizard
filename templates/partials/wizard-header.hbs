@@ -1,0 +1,41 @@
+{{!--
+  Wizard header partial - contains navigation, progress bar, and step title
+
+  Expected context:
+  - currentStep: current step number
+  - totalSteps: total number of steps
+  - progressPercent: progress percentage for bar width
+  - step.title: localized step title
+  - step.description: localized step description
+--}}
+<header class="wizard-header">
+  <div class="wizard-header-top">
+    {{!-- Previous Button --}}
+    <div class="wizard-nav-left">
+      <button type="button" class="wizard-prev">
+        <i class="fas fa-chevron-left"></i>
+        {{localize "midi-qol-setup-wizard.Previous"}}
+      </button>
+    </div>
+
+    {{!-- Progress Indicator --}}
+    <div class="wizard-progress">
+      <span class="progress-text">{{localize "midi-qol-setup-wizard.Step"}} {{currentStep}} / {{totalSteps}}</span>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: {{progressPercent}}%"></div>
+      </div>
+    </div>
+
+    {{!-- Next Button --}}
+    <div class="wizard-nav-right">
+      <button type="button" class="wizard-next">
+        {{localize "midi-qol-setup-wizard.Next"}}
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  {{!-- Step Title & Description --}}
+  <h2>{{step.title}}</h2>
+  <p class="wizard-description">{{step.description}}</p>
+</header>

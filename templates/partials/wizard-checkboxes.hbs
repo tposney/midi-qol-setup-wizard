@@ -1,0 +1,17 @@
+{{!--
+  Checkbox options section (for steps like Damage with bleeding/dead options)
+
+  Expected context:
+  - checkboxOptions: array of [{id, label, description, checked}]
+--}}
+<section class="wizard-checkbox-options">
+  {{#each checkboxOptions}}
+  <label class="wizard-checkbox-option-label">
+    <input type="checkbox" class="wizard-checkbox-option" data-checkbox="{{id}}" {{#if checked}}checked{{/if}}>
+    <div class="checkbox-content">
+      <span class="checkbox-label">{{label}}</span>
+      <span class="checkbox-description">{{description}}</span>
+    </div>
+  </label>
+  {{/each}}
+</section>

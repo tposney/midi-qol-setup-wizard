@@ -1,0 +1,28 @@
+{{!--
+  Radio button choices section
+
+  Expected context:
+  - step.choices: array of choice objects
+  - hideCustomChoice: boolean to hide the custom option
+  - hasCustomizations: boolean indicating if there are customizations
+  - customizations: array of customization objects
+--}}
+<section class="wizard-choices">
+  {{!-- Primary Choices --}}
+  {{#each step.choices}}
+  {{> "midi-qol-setup-wizard.radio-choice"}}
+  {{/each}}
+
+  {{!-- Customizations indicator (shown when detailed settings differ from preset) --}}
+  {{#unless hideCustomChoice}}
+  {{#if hasCustomizations}}
+  <div class="wizard-customizations-indicator">
+    <button type="button" class="wizard-show-customizations">
+      <i class="fas fa-sliders"></i>
+      <span>{{localize "midi-qol-setup-wizard.ShowCustomizations"}}</span>
+      <span class="customizations-count">({{customizations.length}})</span>
+    </button>
+  </div>
+  {{/if}}
+  {{/unless}}
+</section>

@@ -12,17 +12,6 @@
       "name": "tposney"
     }
   ],
-  "relationships": {
-    "requires": [
-      {
-        "id": "midi-qol",
-        "type": "module",
-        "compatibility": {
-          "minimum": "13.0.0"
-        }
-      }
-    ]
-  },
   "esmodules": [
     "scripts/wizard.js"
   ],

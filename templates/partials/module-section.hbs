@@ -1,0 +1,23 @@
+{{!--
+  Module section partial - displays a category of modules with header and list
+
+  Expected context:
+  - icon: FontAwesome icon class (e.g., "fas fa-star")
+  - titleKey: localization key for section title
+  - hintKey: (optional) localization key for section hint text
+  - modules: array of module items (with pre-computed display properties)
+--}}
+<div class="wizard-modules-section">
+  <h3 class="modules-section-title">
+    <i class="{{icon}}"></i>
+    {{localize titleKey}}
+  </h3>
+  {{#if hintKey}}
+  <p class="modules-section-hint">{{localize hintKey}}</p>
+  {{/if}}
+  <div class="modules-list">
+    {{#each modules}}
+    {{> "midi-qol-setup-wizard.module-item"}}
+    {{/each}}
+  </div>
+</div>

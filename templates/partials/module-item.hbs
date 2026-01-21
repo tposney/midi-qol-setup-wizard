@@ -1,0 +1,28 @@
+{{!--
+  Module item partial - displays a single module with status icon, info, and badge
+
+  Expected context (pre-computed in wizard.js):
+  - id: module ID
+  - name: display name
+  - description: module description
+  - statusIcon: FontAwesome icon class (e.g., "fas fa-check-circle")
+  - statusClass: CSS class for item state (active, inactive, outdated)
+  - badgeKey: localization key for badge text
+  - badgeClass: CSS class for badge (active, installed, outdated, missing)
+  - canToggle: boolean - whether module can be activated/deactivated
+  - tooltip: localization key for tooltip (only if canToggle)
+--}}
+<div class="module-item {{statusClass}}" data-module-id="{{id}}">
+  <div class="module-status {{#if canToggle}}clickable{{/if}}"
+       data-action="toggle-module"
+       {{#if canToggle}}data-tooltip="{{localize tooltip}}"{{/if}}>
+    <i class="{{statusIcon}}"></i>
+  </div>
+  <div class="module-info">
+    <span class="module-name">{{name}}{{#if recommended}}<i class="fas fa-star recommended-icon" data-tooltip="{{localize "midi-qol-setup-wizard.Modules.RecommendedHint"}}"></i>{{/if}}</span>
+    <span class="module-description">{{description}}</span>
+  </div>
+  <div class="module-badge">
+    <span class="badge {{badgeClass}}">{{localize badgeKey}}</span>
+  </div>
+</div>

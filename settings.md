@@ -1,202 +1,343 @@
-# Midi-QOL Setup Wizard - Settings Reference
+# Midi-QOL Setup Wizard - Settings by Choice
 
-## Profile Dropdowns (Tab 1)
-
-These top-level dropdowns on the Automation Profile tab control multiple configSettings each.
-
-### Auto Roll Attacks & Damage
-Controls automatic rolling of attack and damage dice.
-
-| State | configSettings |
-|-------|----------------|
-| None | `autoRollAttack: false`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoDamage: "none"*` |
-| Enabled | `autoRollAttack: true`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoDamage: "onHit"` |
-
-*Note: If CPR (Cauldron of Plentiful Resources) is active, "none" values become "onHit" for compatibility.
-
-### Auto Target
-Controls automatic targeting of tokens in templates and within range.
-
-| State | configSettings |
-|-------|----------------|
-| None | `autoTarget: "none"`, `rangeTarget: "none"` |
-| Enabled | `autoTarget: "wallsBlockIgnoreDefeated"`, `rangeTarget: "alwaysIgnoreDefeated"` |
-
-*Also propagates to Targeting tab.*
-
-### Check Hits
-Controls automatic hit checking against target AC.
-
-| State | configSettings |
-|-------|----------------|
-| None | `autoCheckHit: "none"` |
-| Enabled | `autoCheckHit: "all"` |
-
-*Also propagates to Check Hits tab.*
-
-### Check Saves
-Controls automatic saving throw rolling and checking.
-
-| State | configSettings |
-|-------|----------------|
-| None | `autoCheckSaves: "none"` |
-| Enabled | `autoCheckSaves: "all"` |
-
-*Also propagates to Saving Throws tab.*
-
-### Apply Damage
-Controls automatic damage application to tokens.
-
-| State | configSettings |
-|-------|----------------|
-| None | `autoApplyDamage: "no"` |
-| Enabled | `autoApplyDamage: "yesCard"` |
-
-*Also propagates to Damage Application tab.*
-
-### Apply Effects
-Controls automatic effect application from items.
-
-| State | configSettings |
-|-------|----------------|
-| None | `autoItemEffects: "off"`, `autoCEEffects: "none"` |
-| Enabled | `autoItemEffects: "applyRemove"`, `autoCEEffects: "itempri"` |
+This document shows what midi-qol settings are applied for each top-level choice in the wizard.
 
 ---
 
-## Inline Settings by Tab
+## Step 1: Automation Profile
 
-### Tab 4: Check Hits, Flanking & Cover
-- `autoCheckHit` - Auto Check Hits
-- `doReactions` - Player Reactions
-- `gmDoReactions` - GM/NPC Reactions
-- `optionalRules.checkFlanking` - Check Flanking
-- `optionalRules.coverCalculation` - Cover Calculation
+Top-level dropdown that sets overall automation level.
 
-### Tab 5: Saving Throws
-- `autoCheckSaves` - Auto Check Saves
+### Full Automation
+```
+autoRollAttack: true
+autoFastForward: "all"
+autoFastForwardAbilityRolls: true
+autoRollDamage: "onHit"
+confirmAttackDamage: "none"
+gmAutoAttack: true
+gmAutoFastForwardAttack: true
+gmAutoDamage: "onHit"
+gmAutoFastForwardDamage: true
+autoCheckHit: "all"
+autoTarget: "wallsBlockIgnoreDefeated"
+rangeTarget: "alwaysIgnoreDefeated"
+autoCheckSaves: "allShow"
+autoApplyDamage: "yesCard"
+autoItemEffects: "applyRemove"
+autoCEEffects: "itempri"
+addChatDamageButtons: "gm"
+attackPerTarget: false
+```
 
----
+### Semi Automation
+```
+autoRollAttack: true
+autoFastForward: "attack"
+autoFastForwardAbilityRolls: false
+autoRollDamage: "onHit"
+confirmAttackDamage: "gmOnly"
+gmAutoAttack: true
+gmAutoFastForwardAttack: true
+gmAutoDamage: "onHit"
+gmAutoFastForwardDamage: true
+autoCheckHit: "all"
+autoTarget: "none"
+rangeTarget: "none"
+autoCheckSaves: "allShow"
+autoApplyDamage: "yesCardNPC"
+autoItemEffects: "applyRemove"
+autoCEEffects: "none"
+addChatDamageButtons: "gm"
+attackPerTarget: false
+```
 
-## All configSettings Reference Table
+### Minimal Automation
+```
+autoRollAttack: false
+autoFastForward: "off"
+autoFastForwardAbilityRolls: false
+autoRollDamage: "none"
+confirmAttackDamage: "none"
+gmAutoAttack: false
+gmAutoFastForwardAttack: false
+gmAutoDamage: "none"
+gmAutoFastForwardDamage: false
+autoCheckHit: "none"
+autoTarget: "none"
+rangeTarget: "none"
+autoCheckSaves: "none"
+autoApplyDamage: "no"
+autoItemEffects: "off"
+autoCEEffects: "none"
+addChatDamageButtons: "gm"
+attackPerTarget: false
+```
 
-### Top-Level configSettings
+*Note: If CPR (Cauldron of Plentiful Resources) is active, `autoRollDamage` and `gmAutoDamage` are set to "onHit" instead of "none" for compatibility.*
 
-| configSetting | Top Level | Detailed | Tab(s) |
-|---------------|-----------|----------|--------|
-| `autoRollAttack` | Profile dropdown | Profile detailed | 1 |
-| `autoRollDamage` | Profile dropdown | Profile detailed | 1 |
-| `gmAutoAttack` | Profile dropdown | Profile detailed | 1 |
-| `gmAutoDamage` | Profile dropdown | Profile detailed | 1 |
-| `autoFastForward` | - | Yes | 1 |
-| `autoFastForwardAbilityRolls` | - | Yes | 1 |
-| `gmAutoFastForwardAttack` | - | Yes | 1 |
-| `gmAutoFastForwardDamage` | - | Yes | 1 |
-| `confirmAttackDamage` | - | Yes | 1 |
-| `autoTarget` | Profile dropdown | Profile detailed, Targeting detailed | 1, 3 |
-| `rangeTarget` | Profile dropdown | Profile detailed, Targeting detailed | 1, 3 |
-| `requiresTargets` | - | Yes | 3 |
-| `autoCheckHit` | Profile dropdown, Inline | Profile detailed | 1, 4 |
-| `autoCheckSaves` | Profile dropdown, Inline | Profile detailed | 1, 5 |
-| `autoApplyDamage` | Profile dropdown | Profile detailed, Damage detailed | 1, 6 |
-| `autoItemEffects` | Profile dropdown | Profile detailed | 1 |
-| `autoCEEffects` | Profile dropdown | Profile detailed | 1 |
-| `doReactions` | Inline | - | 4 |
-| `gmDoReactions` | Inline | - | 4 |
-| `highlightSuccess` | - | Yes | 4 |
-| `coloredBorders` | - | Yes | 4 |
-| `attackPerTarget` | - | Yes | 4 |
-| `hideRollDetails` | - | Yes | 3 |
-| `mergeCard` | - | Yes | 3 |
-| `mergeCardCondensed` | - | Yes | 3 |
-| `ghostRolls` | - | Yes | 3 |
-| `playerDamageCard` | - | Yes | 3, 6 |
-| `addChatDamageButtons` | - | Yes | 3, 6 |
-| `displayBonusRolls` | - | Yes | 3 |
-| `criticalDamage` | - | Yes | 3 |
-| `criticalDamageGM` | - | Yes | 3 |
-| `playerRollSaves` | - | Yes | 5 |
-| `rollNPCSaves` | - | Yes | 5 |
-| `displaySaveAdvantage` | - | Yes | 5 |
-| `damageImmunities` | - | Yes | 6 |
-| `addWounded` | - | Yes | 6 |
-| `addWoundedStyle` | - | Yes | 6 |
-| `midiWoundedCondition` | - | Yes | 6 |
-| `addDead` | - | Yes | 6 |
-| `midiDeadCondition` | - | Yes | 6 |
-| `midiUnconsciousCondition` | - | Yes | 6 |
-| `markPlayerDefeated` | - | Yes | 6 |
-| `markNonPlayerDefeated` | - | Yes | 6 |
-| `doConcentrationCheck` | - | Yes | 7 |
-| `removeConcentration` | - | Yes | 7 |
-| `singleConcentrationRoll` | - | Yes | 7 |
-| `removeConcentrationEffects` | - | Yes | 7 |
-| `tempHPDamageConcentrationCheck` | - | Yes | 7 |
-| `concentrationIncapacitatedConditionCheck` | - | Yes | 7 |
-| `targetConfirmation` | Secondary choice | - | 3 |
+### Profile Dropdowns (None/Enabled toggles)
 
-### configSettings.optionalRules.* Settings
+These dropdowns on the Profile tab allow enabling/disabling groups of settings:
 
-These settings are stored under `configSettings.optionalRules` in midi-qol.
+| Dropdown | None Settings | Enabled Settings |
+|----------|--------------|------------------|
+| Auto Roll Attacks & Damage | `autoRollAttack: false`, `autoFastForward: "off"`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoFastForwardAttack: false`, `gmAutoDamage: "none"*`, `gmAutoFastForwardDamage: false` | `autoRollAttack: true`, `autoFastForward: "all"`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoFastForwardAttack: true`, `gmAutoDamage: "onHit"`, `gmAutoFastForwardDamage: true` |
+| Auto Target | `autoTarget: "none"`, `rangeTarget: "none"` | `autoTarget: "wallsBlockIgnoreDefeated"`, `rangeTarget: "alwaysIgnoreDefeated"` |
+| Check Hits | `autoCheckHit: "none"`, `coverCalculation: "none"` | `autoCheckHit: "all"`, `coverCalculation: <first active cover module or "none">` |
+| Check Saves | `autoCheckSaves: "none"` | `autoCheckSaves: "allShow"` |
+| Apply Damage | `autoApplyDamage: "noCard"`, `playerDamageCard: "none"`, `addChatDamageButtons: "gm"`, `damageImmunities: "none"`, `addWounded: 0`, `addWoundedStyle: "none"`, `midiWoundedCondition: "none"`, `addDead: "none"`, `midiDeadCondition: "none"`, `midiUnconsciousCondition: "none"`, `markPlayerDefeated: false`, `markNonPlayerDefeated: false` | `autoApplyDamage: "yesCard"`, `playerDamageCard: "none"`, `addChatDamageButtons: "gm"`, `damageImmunities: "immunityPhysical"`, `addWounded: 50`, `addWoundedStyle: "overlay"`, `midiWoundedCondition: "bleeding"`, `addDead: "overlay"`, `midiDeadCondition: "dead"`, `midiUnconsciousCondition: "unconscious"`, `markPlayerDefeated: false`, `markNonPlayerDefeated: true` |
+| Apply Effects | `autoItemEffects: "off"`, `autoCEEffects: "none"` | `autoItemEffects: "applyRemove"`, `autoCEEffects: "itempri"` |
 
-| configSetting | Top Level | Detailed | Tab(s) |
-|---------------|-----------|----------|--------|
-| `optionalRules.checkFlanking` | Inline | - | 4 |
-| `optionalRules.coverCalculation` | Inline | - | 4 |
-| `optionalRules.checkRange` | - | Yes | 8 |
-| `optionalRules.nearbyFoe` | - | Yes | 8 |
-| `optionalRules.nearbyAllyRanged` | - | Yes | 8 |
-| `optionalRules.wallsBlockRange` | - | Yes | 8 |
-| `optionalRules.invisAdvantage` | - | Yes | 8 |
-| `optionalRules.hiddenAdvantage` | - | Yes | 8 |
-| `optionalRules.optionalCritRule` | - | Yes | 8 |
-| `optionalRules.criticalNat20` | - | Yes | 8 |
-| `optionalRules.criticalSaves` | - | Yes | 8 |
-| `optionalRules.incapacitated` | - | Yes | 8 |
-| `optionalRules.distanceIncludesHeight` | - | Yes | 8 |
-| `optionalRules.challengeModeArmor` | - | Yes | 8 |
-
-### dnd5e System Settings
-
-| configSetting | Top Level | Detailed | Tab(s) |
-|---------------|-----------|----------|--------|
-| `dnd5e.attackRollVisibility` | - | Yes | 3, 4 |
-| `dnd5e.challengeVisibility` | - | Yes | 5 |
+*CPR compatibility: "none" becomes "onHit" when CPR is active.
 
 ---
 
-## Tab Reference
+## Step 2: Installed Modules
 
-1. **Automation Profile** - Overall automation level and feature toggles
-2. **Installed Modules** - Module status display (no settings)
-3. **Roll Display / Targeting** - Display options and targeting behavior
-4. **Check Hits, Flanking & Cover** - Hit checking, reactions, flanking, cover
-5. **Saving Throws** - Save rolling and display
-6. **Damage Application** - Damage application and wounded/dead tracking
-7. **Concentration** - Concentration check automation
-8. **Optional Rules** - Range, visibility, and house rules
+No settings are applied. This step displays module status only.
 
 ---
 
-## Settings Not Available in Wizard
+## Step 3: Roll Display
 
-The following midi-qol configSettings are not currently exposed in the wizard:
+Controls visibility of roll information to players.
 
-### Top-Level Settings
-- `rollOtherDamage`
-- `mergeCardMulti`
-- `optionalRulesEnabled` (set automatically based on other optional rule settings)
+### Full Display
+```
+hideRollDetails: "none"
+dnd5e.attackRollVisibility: "all"
+mergeCardCondensed: false
+ghostRolls: false
+highlightSuccess: true
+coloredBorders: "borderNamesText"
+playerDamageCard: "npcplayerbuttons"
+addChatDamageButtons: "gm"
+displayBonusRolls: true
+criticalDamage: "default"
+criticalDamageGM: "default"
+```
 
-### optionalRules Settings Not in Wizard
-- `optionalRules.invisVision` - Invisible tokens see invisible tokens
-- `optionalRules.removeHiddenInvis` - Remove hidden/invisible after attack
-- `optionalRules.maxDRValue` - Max DR value
-- `optionalRules.DRAllPerDamageDetail` - DR applied per damage detail
-- `optionalRules.activeDefence` - Active Defence
-- `optionalRules.activeDefenceModifier` - Active Defence modifier
-- `optionalRules.activeDefenceDC` - Active Defence DC display
-- `optionalRules.activeDefenceShow` - Active Defence roll visibility
-- `optionalRules.vitalityItem` - Vitality pool item name
-- `optionalRules.vitalityDeadCondition` - Vitality dead condition
-- `optionalRules.vitalityDeathRequires` - Vitality death requirements
-- `optionalRules.enableddbGL` - DDB Game Log integration
+### Limited Display
+```
+hideRollDetails: "hitDamage"
+dnd5e.attackRollVisibility: "hideAC"
+mergeCardCondensed: false
+ghostRolls: true
+highlightSuccess: true
+coloredBorders: "none"
+playerDamageCard: "none"
+addChatDamageButtons: "gm"
+displayBonusRolls: false
+criticalDamage: "default"
+criticalDamageGM: "default"
+```
+
+### Minimal Display
+```
+hideRollDetails: "all"
+dnd5e.attackRollVisibility: "none"
+mergeCardCondensed: true
+ghostRolls: true
+highlightSuccess: false
+coloredBorders: "none"
+playerDamageCard: "none"
+addChatDamageButtons: "gm"
+displayBonusRolls: false
+criticalDamage: "default"
+criticalDamageGM: "default"
+```
+
+---
+
+## Step 4: Targeting
+
+Controls how targets are selected.
+
+### Auto Targeting
+```
+autoTarget: "wallsBlockIgnoreDefeated"
+rangeTarget: "alwaysIgnoreDefeated"
+requiresTargets: "none"
+```
+
+### Manual Targeting
+```
+autoTarget: "none"
+rangeTarget: "none"
+requiresTargets: "always"
+```
+
+### Mixed Targeting
+```
+autoTarget: "wallsBlockIgnoreDefeated"
+rangeTarget: "none"
+requiresTargets: "none"
+```
+
+### Target Confirmation (Secondary Choice)
+
+| Choice | targetConfirmation Settings |
+|--------|----------------------------|
+| Disabled | `enabled: false`, `always: false`, all other flags `false` |
+| When Needed | `enabled: true`, `noneTargeted: true`, `hasAttack: true`, `hasCreatureTarget: true`, `longRange: true`, `inCover: true`, `mixedDisposition: true` |
+| Always | `enabled: true`, `always: true` |
+
+---
+
+## Step 5: Check Hits, Flanking & Cover
+
+This step uses inline settings (no top-level choices). Default values:
+
+```
+autoCheckHit: "all"
+dnd5e.attackRollVisibility: "all"
+highlightSuccess: true
+coloredBorders: "borderNamesText"
+doReactions: "all"
+gmDoReactions: "all"
+checkFlanking: "off"
+coverCalculation: "none"
+attackPerTarget: false
+activeDefence: false
+```
+
+---
+
+## Step 6: Saving Throws
+
+Controls who rolls saving throws.
+
+*Note: `autoCheckSaves` is NOT set by the top-level choice here. It is controlled by the "Check Saves" dropdown on Tab 1 (Profile) or via the inline setting on this tab.*
+
+### GM Rolls Saves
+```
+playerRollSaves: "none"
+rollNPCSaves: "auto"
+rollNPCLinkedSaves: "auto"
+dnd5e.challengeVisibility: "none"
+displaySaveAdvantage: true
+```
+
+### Players Roll Saves
+```
+playerRollSaves: "noneDialogPrivate"
+rollNPCSaves: "auto"
+rollNPCLinkedSaves: "auto"
+dnd5e.challengeVisibility: "all"
+displaySaveAdvantage: true
+```
+
+### Auto Roll Saves
+```
+playerRollSaves: "auto"
+rollNPCSaves: "auto"
+rollNPCLinkedSaves: "auto"
+dnd5e.challengeVisibility: "all"
+displaySaveAdvantage: true
+```
+
+---
+
+## Step 7: Damage Application
+
+Controls how damage is applied to tokens.
+
+### Auto Apply
+```
+autoApplyDamage: "yesCard"
+playerDamageCard: "none"
+addChatDamageButtons: "gm"
+damageImmunities: "immunityPhysical"
+```
+
+### Auto NPCs, Manual PCs
+```
+autoApplyDamage: "yesCardNPC"
+playerDamageCard: "none"
+addChatDamageButtons: "gm"
+damageImmunities: "none"
+```
+
+### Show Card Only
+```
+autoApplyDamage: "noCard"
+playerDamageCard: "none"
+addChatDamageButtons: "gm"
+damageImmunities: "none"
+```
+
+### No Damage Application
+```
+autoApplyDamage: "no"
+playerDamageCard: "none"
+addChatDamageButtons: "gm"
+damageImmunities: "none"
+```
+
+### Bleeding & Dead Checkbox
+
+| State | Settings |
+|-------|----------|
+| Enabled | `addWounded: 50`, `addWoundedStyle: "overlay"`, `midiWoundedCondition: "bleeding"`, `addDead: "overlay"`, `midiDeadCondition: "dead"`, `midiUnconsciousCondition: "unconscious"`, `markPlayerDefeated: false`, `markNonPlayerDefeated: true` |
+| Disabled | `addWounded: 0`, `addWoundedStyle: "none"`, `midiWoundedCondition: "none"`, `addDead: "none"`, `midiDeadCondition: "none"`, `midiUnconsciousCondition: "none"`, `markPlayerDefeated: false`, `markNonPlayerDefeated: false` |
+
+---
+
+## Step 8: Concentration
+
+Controls concentration check automation.
+
+### Full Automation
+```
+doConcentrationCheck: "item"
+removeConcentration: true
+singleConcentrationRoll: true
+removeConcentrationEffects: "effectsTemplates"
+tempHPDamageConcentrationCheck: true
+concentrationIncapacitatedConditionCheck: true
+```
+
+### Prompt
+```
+doConcentrationCheck: "chat"
+removeConcentration: true
+singleConcentrationRoll: false
+removeConcentrationEffects: "effects"
+tempHPDamageConcentrationCheck: false
+concentrationIncapacitatedConditionCheck: true
+```
+
+### Manual
+```
+doConcentrationCheck: "none"
+removeConcentration: false
+singleConcentrationRoll: false
+removeConcentrationEffects: "none"
+tempHPDamageConcentrationCheck: false
+concentrationIncapacitatedConditionCheck: false
+```
+
+---
+
+## Step 9: Optional Rules
+
+This step uses section-based settings (no top-level choices). All settings default to off/none.
+
+### Range Settings
+- `checkRange` - Check weapon/spell range
+- `nearbyFoe` - Ranged attacks have disadvantage when enemy nearby
+- `nearbyAllyRanged` - Ignore nearby foe if ally is adjacent
+- `wallsBlockRange` - Walls block range calculations
+
+### Visibility Settings
+- `invisAdvantage` - Invisible attackers have advantage
+- `hiddenAdvantage` - Hidden attackers have advantage
+
+### House Rules
+- `optionalCritRule` - Optional critical hit rules
+- `criticalNat20` - Natural 20 always crits
+- `criticalSaves` - Critical saves auto-succeed
+- `incapacitated` - Incapacitated grants advantage to attackers
+- `distanceIncludesHeight` - Include height in distance calculations
+- `challengeModeArmor` - Challenge mode armor rules

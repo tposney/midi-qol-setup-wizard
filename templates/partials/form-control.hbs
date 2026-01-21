@@ -1,0 +1,21 @@
+{{!--
+  Reusable form control partial for boolean/select/number inputs
+  Uses Foundry's built-in selectOptions and checked helpers
+
+  Expected context:
+  - type: "boolean" | "select" | "number"
+  - key: setting key for data-setting attribute
+  - controlClass: CSS class(es) for the control
+  - checked: (boolean) for checkbox state
+  - currentValue: current value for select/number inputs
+  - options: (object) for select inputs {value: localizationKey}
+--}}
+{{#if (eq type "boolean")}}
+<input type="checkbox" class="{{controlClass}}" data-setting="{{key}}" {{checked checked}}>
+{{else if (eq type "select")}}
+<select class="{{controlClass}}" data-setting="{{key}}">
+  {{selectOptions options selected=currentValue localize=true}}
+</select>
+{{else if (eq type "number")}}
+<input type="number" class="{{controlClass}}" data-setting="{{key}}" value="{{currentValue}}">
+{{/if}}

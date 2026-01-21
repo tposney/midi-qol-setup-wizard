@@ -1,0 +1,45 @@
+{{!--
+  Dropdown-based step content (like Profile step)
+  Uses Foundry's selectOptions helper for cleaner option rendering
+
+  Expected context:
+  - dropdownOptions: {options: {value: localizationKey}, currentValue: string}
+  - hasProfileDropdowns: boolean
+  - profileDropdowns: array of profile dropdown configs with {id, label, description, options, currentValue}
+  - hasCustomizations: boolean indicating if there are customizations
+  - customizations: array of customization objects
+--}}
+<section class="wizard-dropdown-section">
+  <div class="wizard-dropdown-row">
+    <label class="wizard-dropdown-label">{{localize "midi-qol-setup-wizard.AutomationLevel"}}</label>
+    <select class="wizard-dropdown-select profile-dropdown">
+      {{selectOptions dropdownOptions.options selected=dropdownOptions.currentValue localize=true}}
+    </select>
+  </div>
+  {{!-- Customizations indicator (shown when detailed settings differ from preset) --}}
+  {{#if hasCustomizations}}
+  <div class="wizard-customizations-indicator">
+    <button type="button" class="wizard-show-customizations">
+      <i class="fas fa-sliders"></i>
+      <span>{{localize "midi-qol-setup-wizard.ShowCustomizations"}}</span>
+      <span class="customizations-count">({{customizations.length}})</span>
+    </button>
+  </div>
+  {{/if}}
+</section>
+
+{{#if hasProfileDropdowns}}
+<section class="wizard-profile-dropdowns">
+  {{#each profileDropdowns}}
+  <div class="wizard-profile-dropdown-row">
+    <div class="profile-dropdown-info">
+      <span class="profile-dropdown-label">{{label}}</span>
+      {{#if description}}<span class="profile-dropdown-description">{{description}}</span>{{/if}}
+    </div>
+    <select class="wizard-profile-dropdown" data-dropdown="{{id}}">
+      {{selectOptions options selected=currentValue localize=true}}
+    </select>
+  </div>
+  {{/each}}
+</section>
+{{/if}}

@@ -1,5 +1,329 @@
 import { isCPRActive, applyCPRCompatibility } from "./cpr-compatibility.js";
 
+// Cover module IDs in priority order (matches Tab 2 display order)
+const COVER_MODULE_IDS = ["simplecover5e", "levelsautocover", "tokencover", "simbuls-cover-calculator"];
+
+// ============================================================================
+// Preset Constants - Settings for each choice value
+// ============================================================================
+
+/**
+ * Profile step presets (Step 2)
+ * Note: These get run through applyCPRCompatibility() after retrieval
+ */
+const PROFILE_PRESETS = {
+  full: {
+    autoRollAttack: true,
+    autoFastForward: "all",
+    autoFastForwardAbilityRolls: true,
+    autoRollDamage: "onHit",
+    confirmAttackDamage: "none",
+    gmAutoAttack: true,
+    gmAutoFastForwardAttack: true,
+    gmAutoDamage: "onHit",
+    gmAutoFastForwardDamage: true,
+    autoCheckHit: "all",
+    autoTarget: "wallsBlockIgnoreDefeated",
+    rangeTarget: "alwaysIgnoreDefeated",
+    checkRange: "longfail",
+    nearbyFoe: 5,
+    autoCheckSaves: "allShow",
+    autoApplyDamage: "yesCard",
+    autoItemEffects: "applyRemove",
+    autoCEEffects: "itempri",
+    addChatDamageButtons: "gm",
+    attackPerTarget: false,
+    autoRemoveSummonedCreature: true,
+    autoUndoTransformations: true,
+    enforceBonusActions: "displayOnly",
+    enforceReactions: "displayOnly",
+    recordAOO: "all"
+  },
+  semi: {
+    autoRollAttack: true,
+    autoFastForward: "attack",
+    autoFastForwardAbilityRolls: false,
+    autoRollDamage: "onHit",
+    confirmAttackDamage: "gmOnly",
+    gmAutoAttack: true,
+    gmAutoFastForwardAttack: true,
+    gmAutoDamage: "onHit",
+    gmAutoFastForwardDamage: true,
+    autoCheckHit: "all",
+    autoTarget: "none",
+    rangeTarget: "none",
+    checkRange: "none",
+    nearbyFoe: 5,
+    autoCheckSaves: "allShow",
+    autoApplyDamage: "yesCardNPC",
+    autoItemEffects: "applyRemove",
+    autoCEEffects: "none",
+    addChatDamageButtons: "gm",
+    attackPerTarget: false,
+    enforceBonusActions: "displayOnly",
+    enforceReactions: "displayOnly",
+    recordAOO: "all"
+  },
+  minimal: {
+    autoRollAttack: false,
+    autoFastForward: "off",
+    autoFastForwardAbilityRolls: false,
+    autoRollDamage: "none",
+    confirmAttackDamage: "none",
+    gmAutoAttack: false,
+    gmAutoFastForwardAttack: false,
+    gmAutoDamage: "none",
+    gmAutoFastForwardDamage: false,
+    autoCheckHit: "none",
+    autoTarget: "none",
+    rangeTarget: "none",
+    checkRange: "none",
+    nearbyFoe: 0,
+    autoCheckSaves: "none",
+    autoApplyDamage: "no",
+    autoItemEffects: "off",
+    autoCEEffects: "none",
+    addChatDamageButtons: "gm",
+    attackPerTarget: false,
+    enforceBonusActions: "none",
+    enforceReactions: "none",
+    recordAOO: "none"
+  }
+};
+
+/**
+ * Display step presets (Step 3)
+ */
+const DISPLAY_PRESETS = {
+  full: {
+    hideRollDetails: "none",
+    "dnd5e.attackRollVisibility": "all",
+    mergeCardCondensed: false,
+    ghostRolls: false,
+    highlightSuccess: true,
+    coloredBorders: "borderNamesText",
+    playerDamageCard: "npcplayerbuttons",
+    addChatDamageButtons: "gm",
+    displayBonusRolls: true,
+    rollAlternate: "adv",
+    criticalDamage: "default",
+    criticalDamageGM: "default",
+    highLightCriticalAttackOnly: false
+  },
+  limited: {
+    hideRollDetails: "hitDamage",
+    "dnd5e.attackRollVisibility": "hideAC",
+    mergeCardCondensed: false,
+    ghostRolls: true,
+    highlightSuccess: true,
+    coloredBorders: "none",
+    playerDamageCard: "none",
+    addChatDamageButtons: "gm",
+    displayBonusRolls: false,
+    rollAlternate: "formulaadv",
+    criticalDamage: "default",
+    criticalDamageGM: "default",
+    highLightCriticalAttackOnly: true
+  },
+  minimal: {
+    hideRollDetails: "all",
+    "dnd5e.attackRollVisibility": "none",
+    mergeCardCondensed: true,
+    ghostRolls: true,
+    highlightSuccess: false,
+    coloredBorders: "none",
+    playerDamageCard: "none",
+    addChatDamageButtons: "gm",
+    displayBonusRolls: false,
+    rollAlternate: "formulaadv",
+    criticalDamage: "default",
+    criticalDamageGM: "default",
+    highLightCriticalAttackOnly: true
+  }
+};
+
+/**
+ * Targeting step presets (Step 4)
+ */
+const TARGETING_PRESETS = {
+  auto: {
+    autoTarget: "wallsBlockIgnoreDefeated",
+    rangeTarget: "alwaysIgnoreDefeated",
+    requiresTargets: "always",
+    enforceSingleWeaponTarget: true,
+    checkRange: "longfail"
+  },
+  mixed: {
+    autoTarget: "wallsBlockIgnoreDefeated",
+    rangeTarget: "alwaysIgnoreDefeated",
+    requiresTargets: "combat",
+    enforceSingleWeaponTarget: false,
+    checkRange: "none"
+  },
+  manual: {
+    autoTarget: "none",
+    rangeTarget: "none",
+    requiresTargets: "none",
+    enforceSingleWeaponTarget: false,
+    checkRange: "none"
+  }
+};
+
+/**
+ * Target confirmation presets (Step 4 secondary choice)
+ */
+const TARGET_CONFIRMATION_BASE = {
+  enabled: false,
+  always: false,
+  noneTargeted: false,
+  hasAttack: false,
+  hasCreatureTarget: false,
+  targetSelf: false,
+  hasAoE: false,
+  hasRangedAoE: false,
+  longRange: false,
+  inCover: false,
+  allies: false,
+  mixedDisposition: false
+};
+
+const TARGET_CONFIRMATION_PRESETS = {
+  disabled: { targetConfirmation: { ...TARGET_CONFIRMATION_BASE } },
+  whenNeeded: {
+    targetConfirmation: {
+      ...TARGET_CONFIRMATION_BASE,
+      enabled: true,
+      noneTargeted: true,
+      hasAttack: true,
+      hasCreatureTarget: true,
+      longRange: true,
+      inCover: true,
+      mixedDisposition: true
+    }
+  },
+  always: {
+    targetConfirmation: {
+      ...TARGET_CONFIRMATION_BASE,
+      enabled: true,
+      always: true
+    }
+  }
+};
+
+/**
+ * Saves step presets (Step 6)
+ */
+const SAVES_PRESETS = {
+  auto: {
+    playerRollSaves: "auto",
+    rollNPCSaves: "auto",
+    rollNPCLinkedSaves: "auto",
+    "dnd5e.challengeVisibility": "all",
+    displaySaveAdvantage: true
+  },
+  gm: {
+    playerRollSaves: "none",
+    rollNPCSaves: "auto",
+    rollNPCLinkedSaves: "auto",
+    "dnd5e.challengeVisibility": "none",
+    displaySaveAdvantage: true
+  },
+  player: {
+    playerRollSaves: "noneDialogPrivate",
+    rollNPCSaves: "auto",
+    rollNPCLinkedSaves: "auto",
+    "dnd5e.challengeVisibility": "all",
+    displaySaveAdvantage: true
+  }
+};
+
+/**
+ * Damage step presets (Step 7)
+ */
+const DAMAGE_PRESETS = {
+  auto: {
+    autoApplyDamage: "yesCard",
+    playerDamageCard: "playerresults",
+    playerCardDamageDifferent: false,
+    addChatDamageButtons: "gm",
+    damageImmunities: "immunityPhysical"
+  },
+  autoNPC: {
+    autoApplyDamage: "yesCardNPC",
+    playerDamageCard: "playerresults",
+    playerCardDamageDifferent: false,
+    addChatDamageButtons: "gm",
+    damageImmunities: "immunityPhysical"
+  },
+  card: {
+    autoApplyDamage: "noCard",
+    playerDamageCard: "none",
+    playerCardDamageDifferent: false,
+    addChatDamageButtons: "gm",
+    damageImmunities: "immunityPhysical"
+  },
+  no: {
+    autoApplyDamage: "none",
+    playerDamageCard: "none",
+    playerCardDamageDifferent: false,
+    addChatDamageButtons: "gm",
+    damageImmunities: "none"
+  }
+};
+
+/**
+ * Concentration step presets (Step 8)
+ */
+const CONCENTRATION_PRESETS = {
+  full: {
+    doConcentrationCheck: "item",
+    removeConcentration: true,
+    singleConcentrationRoll: true,
+    removeConcentrationEffects: "effectsTemplates",
+    tempHPDamageConcentrationCheck: true,
+    concentrationIncapacitatedConditionCheck: true
+  },
+  prompt: {
+    doConcentrationCheck: "chat",
+    removeConcentration: true,
+    singleConcentrationRoll: false,
+    removeConcentrationEffects: "effects",
+    tempHPDamageConcentrationCheck: false,
+    concentrationIncapacitatedConditionCheck: true
+  },
+  manual: {
+    doConcentrationCheck: "none",
+    removeConcentration: false,
+    singleConcentrationRoll: false,
+    removeConcentrationEffects: "none",
+    tempHPDamageConcentrationCheck: false,
+    concentrationIncapacitatedConditionCheck: false
+  }
+};
+
+// ============================================================================
+
+/**
+ * Check if a cover module is active
+ * @param {string} moduleId - The module ID to check
+ * @returns {boolean} True if the module is active
+ */
+function isCoverModuleActive(moduleId) {
+  if (moduleId === "none") return true;
+  return game.modules.get(moduleId)?.active ?? false;
+}
+
+/**
+ * Get the first active cover module from the priority list
+ * @returns {string} The first active cover module ID, or "none" if none are active
+ */
+function getFirstActiveCoverModule() {
+  for (const moduleId of COVER_MODULE_IDS) {
+    if (isCoverModuleActive(moduleId)) return moduleId;
+  }
+  return "none";
+}
+
 /**
  * Factory function to create a profile dropdown with none/enabled/custom states
  * @param {Object} config - Configuration for the dropdown
@@ -9,11 +333,11 @@ import { isCPRActive, applyCPRCompatibility } from "./cpr-compatibility.js";
  * @param {string} [config.targetStep] - Step ID to sync settings to
  * @param {Object} config.settings - Object mapping setting keys to [noneValue, enabledValue]
  * @param {Function} [config.noneSettingsOverride] - Custom function for none settings (for CPR compatibility etc)
+ * @param {Function} [config.enabledSettingsOverride] - Custom function for enabled settings (for dynamic values)
+ * @param {Function} [config.isEnabledOverride] - Custom function to check if settings match enabled state
  * @returns {Object} Profile dropdown definition
  */
-function createProfileDropdown({ id, label, description, targetStep, settings, noneSettingsOverride }) {
-  const settingKeys = Object.keys(settings);
-
+function createProfileDropdown({ id, label, description, targetStep, settings, noneSettingsOverride, enabledSettingsOverride, isEnabledOverride }) {
   return {
     id,
     label,
@@ -26,13 +350,13 @@ function createProfileDropdown({ id, label, description, targetStep, settings, n
       }
       return result;
     }),
-    enabledSettings: () => {
+    enabledSettings: enabledSettingsOverride || (() => {
       const result = {};
       for (const [key, [, enabledValue]] of Object.entries(settings)) {
         result[key] = enabledValue;
       }
       return result;
-    },
+    }),
     isNone: (s) => {
       // Check if all settings match their none values
       for (const [key, [noneValue]] of Object.entries(settings)) {
@@ -40,13 +364,13 @@ function createProfileDropdown({ id, label, description, targetStep, settings, n
       }
       return true;
     },
-    isEnabled: (s) => {
+    isEnabled: isEnabledOverride || ((s) => {
       // Check if all settings match their enabled values
       for (const [key, [, enabledValue]] of Object.entries(settings)) {
         if (s[key] !== enabledValue) return false;
       }
       return true;
-    }
+    })
   };
 }
 
@@ -54,7 +378,19 @@ function createProfileDropdown({ id, label, description, targetStep, settings, n
  * Step definitions with simple choices and expert settings mappings
  */
 export const WIZARD_STEPS = [
-  // Step 1: Automation Profile
+  // Step 1: Installed Modules
+  {
+    id: "modules",
+    title: "midi-qol-setup-wizard.Steps.Modules.Title",
+    description: "midi-qol-setup-wizard.Steps.Modules.Description",
+    isModulesStep: true,
+    choices: [],
+    hideCustomChoice: true,
+    getSettingsForChoice() {
+      return {};
+    }
+  },
+  // Step 2: Automation Profile
   {
     id: "profile",
     title: "midi-qol-setup-wizard.Steps.Profile.Title",
@@ -74,58 +410,136 @@ export const WIZARD_STEPS = [
         description: "midi-qol-setup-wizard.Profile.AutoRollAttacksDamageDesc",
         settings: {
           autoRollAttack: [false, true],
+          autoFastForward: ["off", "all"],
           autoRollDamage: ["none", "onHit"],
           gmAutoAttack: [false, true],
-          gmAutoDamage: ["none", "onHit"]
+          gmAutoFastForwardAttack: [false, true],
+          gmAutoDamage: ["none", "onHit"],
+          gmAutoFastForwardDamage: [false, true]
         },
         // Custom none settings for CPR compatibility
         noneSettingsOverride: () => {
           const damageValue = isCPRActive() ? "onHit" : "none";
           return {
             autoRollAttack: false,
+            autoFastForward: "off",
             autoRollDamage: damageValue,
             gmAutoAttack: false,
-            gmAutoDamage: damageValue
+            gmAutoFastForwardAttack: false,
+            gmAutoDamage: damageValue,
+            gmAutoFastForwardDamage: false
           };
         }
       }),
-      createProfileDropdown({
+      // Multi-option dropdown for autoTarget - matches Tab 4 radio buttons exactly
+      {
         id: "autoTarget",
         label: "midi-qol-setup-wizard.Profile.AutoTarget",
         description: "midi-qol-setup-wizard.Profile.AutoTargetDesc",
         targetStep: "targeting",
-        settings: {
-          autoTarget: ["none", "wallsBlockIgnoreDefeated"],
-          rangeTarget: ["none", "alwaysIgnoreDefeated"]
+        isMultiOption: true,
+        dropdownOptions: [
+          { value: "auto", label: "midi-qol-setup-wizard.Steps.Targeting.Auto" },
+          { value: "mixed", label: "midi-qol-setup-wizard.Steps.Targeting.Mixed" },
+          { value: "manual", label: "midi-qol-setup-wizard.Steps.Targeting.Manual" }
+        ],
+        // Returns settings for a given dropdown value - matches Tab 4's getSettingsForChoice
+        getSettingsForValue(value) {
+          return { ...TARGETING_PRESETS[value] };
+        },
+        // Determines which dropdown value matches current settings
+        getCurrentValue(settings) {
+          const autoTarget = settings.autoTarget;
+          const requiresTargets = settings.requiresTargets;
+          if (autoTarget === "none") return "manual";
+          if (requiresTargets === "always") return "auto";
+          return "mixed"; // auto-target enabled but no target requirement
         }
-      }),
-      createProfileDropdown({
+      },
+      // Multi-option dropdown for checkHits - matches autoCheckHit options on Tab 5
+      {
         id: "checkHits",
         label: "midi-qol-setup-wizard.Profile.CheckHits",
         description: "midi-qol-setup-wizard.Profile.CheckHitsDesc",
         targetStep: "checkHits",
-        settings: {
-          autoCheckHit: ["none", "all"]
+        isMultiOption: true,
+        dropdownOptions: [
+          { value: "all", label: "midi-qol.autoCheckHitOptions.all" },
+          { value: "whisper", label: "midi-qol.autoCheckHitOptions.whisper" },
+          { value: "gmOnly", label: "midi-qol.autoCheckHitOptions.gmOnly" },
+          { value: "none", label: "midi-qol.autoCheckHitOptions.none" }
+        ],
+        // Returns settings for a given dropdown value
+        // If anything but "none" is selected, enable reactions/flanking/cover
+        getSettingsForValue(value) {
+          const isEnabled = value !== "none";
+          return {
+            autoCheckHit: value,
+            doReactions: isEnabled ? "all" : "none",
+            gmDoReactions: isEnabled ? "all" : "none",
+            checkFlanking: isEnabled ? "midiFlanking" : "off",
+            coverCalculation: isEnabled ? getFirstActiveCoverModule() : "none"
+          };
+        },
+        // Determines which dropdown value matches current settings
+        getCurrentValue(settings) {
+          return settings.autoCheckHit || "none";
         }
-      }),
-      createProfileDropdown({
+      },
+      // Multi-option dropdown for checkSaves - matches autoCheckSaves options on Tab 6
+      {
         id: "checkSaves",
         label: "midi-qol-setup-wizard.Profile.CheckSaves",
         description: "midi-qol-setup-wizard.Profile.CheckSavesDesc",
         targetStep: "saves",
-        settings: {
-          autoCheckSaves: ["none", "allShow"]
+        isMultiOption: true,
+        dropdownOptions: [
+          { value: "allShow", label: "midi-qol.autoCheckSavesOptions.allShow" },
+          { value: "all", label: "midi-qol.autoCheckSavesOptions.all" },
+          { value: "allNoRoll", label: "midi-qol.autoCheckSavesOptions.allNoRoll" },
+          { value: "whisper", label: "midi-qol.autoCheckSavesOptions.whisper" },
+          { value: "gmOnly", label: "midi-qol.autoCheckSavesOptions.gmOnly" },
+          { value: "none", label: "midi-qol.autoCheckSavesOptions.none" }
+        ],
+        // Returns settings for a given dropdown value - only controls autoCheckSaves
+        getSettingsForValue(value) {
+          return {
+            autoCheckSaves: value
+          };
+        },
+        // Determines which dropdown value matches current settings
+        getCurrentValue(settings) {
+          return settings.autoCheckSaves || "none";
         }
-      }),
-      createProfileDropdown({
+      },
+      // Multi-option dropdown for applyDamage - matches Tab 7 radio buttons exactly
+      {
         id: "applyDamage",
         label: "midi-qol-setup-wizard.Profile.ApplyDamage",
         description: "midi-qol-setup-wizard.Profile.ApplyDamageDesc",
         targetStep: "damage",
-        settings: {
-          autoApplyDamage: ["no", "yesCard"]
+        isMultiOption: true,
+        dropdownOptions: [
+          { value: "auto", label: "midi-qol-setup-wizard.Steps.Damage.Auto" },
+          { value: "autoNPC", label: "midi-qol-setup-wizard.Steps.Damage.AutoNPC" },
+          { value: "card", label: "midi-qol-setup-wizard.Steps.Damage.Card" },
+          { value: "no", label: "midi-qol-setup-wizard.Steps.Damage.No" }
+        ],
+        // Returns settings for a given dropdown value - matches Tab 7's getSettingsForChoice
+        // Note: Does NOT include wounded/dead settings - those are controlled by Tab 7's checkbox
+        getSettingsForValue(value) {
+          return { ...DAMAGE_PRESETS[value] };
+        },
+        // Determines which dropdown value matches current settings
+        getCurrentValue(settings) {
+          const autoApplyDamage = settings.autoApplyDamage;
+          if (autoApplyDamage === "yesCard") return "auto";
+          if (autoApplyDamage === "yesCardNPC") return "autoNPC";
+          if (autoApplyDamage === "noCard") return "card";
+          if (autoApplyDamage === "no") return "no";
+          return "card"; // default
         }
-      }),
+      },
       createProfileDropdown({
         id: "applyEffects",
         label: "midi-qol-setup-wizard.Profile.ApplyEffects",
@@ -152,42 +566,15 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageEffects",
-        settings: ["autoCheckSaves", "autoApplyDamage", "autoItemEffects", "autoCEEffects"]
+        settings: ["autoCheckSaves", "autoApplyDamage", "averageDamage", "autoItemEffects", "autoCEEffects"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.AmmunitionResources",
+        settings: ["checkTwoHanded", "chooseAmmunition", "confirmAmmunition", "gmConfirmAmmunition", "consumeResource", "gmConsumeResource", "playerRequireAmmunition", "gmRequireAmmunition"]
       }
     ],
     getSettingsForChoice(value) {
-      const settings = {
-        autoRollAttack: value === "full" || value === "semi",
-        autoFastForward: value === "full" ? "all" : value === "semi" ? "attack" : "off",
-        autoFastForwardAbilityRolls: value === "full",
-        autoRollDamage: value === "full" || value === "semi" ? "onHit" : "none",
-        confirmAttackDamage: value === "full" ? "none" : value === "semi" ? "gmOnly" : "none",
-        gmAutoAttack: value === "full" || value === "semi",
-        gmAutoFastForwardAttack: value === "full" || value === "semi",
-        gmAutoDamage: value === "full" || value === "semi" ? "onHit" : "none",
-        gmAutoFastForwardDamage: value === "full" || value === "semi",
-        autoCheckHit: value === "full" || value === "semi" ? "all" : "none",
-        autoTarget: value === "full" ? "wallsBlockIgnoreDefeated" : "none",
-        rangeTarget: value === "full" ? "alwaysIgnoreDefeated" : "none",
-        autoCheckSaves: value === "full" || value === "semi" ? "all" : "none",
-        autoApplyDamage: value === "full" ? "yesCard" : value === "semi" ? "yesCardNPC" : "no",
-        autoItemEffects: value === "full" || value === "semi" ? "applyRemove" : "off",
-        autoCEEffects: value === "full" ? "itempri" : "none"
-      };
-      return applyCPRCompatibility(settings);
-    }
-  },
-  // Step 2: Installed Modules
-  {
-    id: "modules",
-    title: "midi-qol-setup-wizard.Steps.Modules.Title",
-    description: "midi-qol-setup-wizard.Steps.Modules.Description",
-    isModulesStep: true,
-    choices: [],
-    hideCustomChoice: true,
-    alwaysShowSections: true,
-    getSettingsForChoice(value) {
-      return {};
+      return applyCPRCompatibility({ ...PROFILE_PRESETS[value] });
     }
   },
   // Step 3: Roll Display
@@ -203,7 +590,7 @@ export const WIZARD_STEPS = [
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.AttackRolls",
-        settings: ["hideRollDetails", "dnd5e.attackRollVisibility", "mergeCard", "mergeCardCondensed", "ghostRolls"]
+        settings: ["hideRollDetails", "dnd5e.attackRollVisibility", "mergeCardCondensed", "ghostRolls", "rollAlternate", "highLightCriticalAttackOnly"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageRolls",
@@ -212,23 +599,22 @@ export const WIZARD_STEPS = [
       {
         title: "midi-qol-setup-wizard.DetailedSection.CriticalDamage",
         settings: ["criticalDamage", "criticalDamageGM"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.ChatCardDisplay",
+        settings: ["collapsibleTargets", "displayProperties", "showItemDetails", "usePlayerPortrait", "useTokenNames"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.GMDisplay",
+        settings: ["gmAttackDamageCards", "gmHide3dDice", "gmRemoveButtons", "removeButtons"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.DiceDisplay",
+        settings: ["showDSN", "showFastForward"]
       }
     ],
     getSettingsForChoice(value) {
-      return {
-        hideRollDetails: value === "minimal" ? "all" : value === "limited" ? "hitDamage" : "none",
-        "dnd5e.attackRollVisibility": value === "minimal" ? "none" : value === "limited" ? "hideAC" : "all",
-        mergeCard: true,
-        mergeCardCondensed: value === "minimal",
-        ghostRolls: value === "minimal" || value === "limited",
-        highlightSuccess: value !== "minimal",
-        coloredBorders: value === "full" ? "borderNamesText" : "none",
-        playerDamageCard: value === "full" ? "npcplayerbuttons" : "none",
-        addChatDamageButtons: value === "full" ? "both" : "none",
-        displayBonusRolls: value === "full",
-        criticalDamage: "default",
-        criticalDamageGM: "default"
-      };
+      return { ...DISPLAY_PRESETS[value] };
     }
   },
   // Step 4: Targeting
@@ -238,8 +624,8 @@ export const WIZARD_STEPS = [
     description: "midi-qol-setup-wizard.Steps.Targeting.Description",
     choices: [
       { value: "auto", label: "midi-qol-setup-wizard.Steps.Targeting.Auto", description: "midi-qol-setup-wizard.Steps.Targeting.AutoDesc" },
-      { value: "manual", label: "midi-qol-setup-wizard.Steps.Targeting.Manual", description: "midi-qol-setup-wizard.Steps.Targeting.ManualDesc" },
-      { value: "mixed", label: "midi-qol-setup-wizard.Steps.Targeting.Mixed", description: "midi-qol-setup-wizard.Steps.Targeting.MixedDesc" }
+      { value: "mixed", label: "midi-qol-setup-wizard.Steps.Targeting.Mixed", description: "midi-qol-setup-wizard.Steps.Targeting.MixedDesc" },
+      { value: "manual", label: "midi-qol-setup-wizard.Steps.Targeting.Manual", description: "midi-qol-setup-wizard.Steps.Targeting.ManualDesc" }
     ],
     secondaryChoices: {
       id: "targetConfirmation",
@@ -251,54 +637,21 @@ export const WIZARD_STEPS = [
       ],
       defaultValue: "disabled"
     },
-    expertSettings: ["autoTarget", "rangeTarget", "requiresTargets"],
+    expertSettingsSections: [
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.Targeting",
+        settings: ["autoTarget", "rangeTarget", "requiresTargets", "enforceSingleWeaponTarget", "checkRange"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.RangeBlocking",
+        settings: ["wallsBlockRange"]
+      }
+    ],
     getSettingsForChoice(value) {
-      return {
-        autoTarget: value === "manual" ? "none" : "wallsBlockIgnoreDefeated",
-        rangeTarget: value === "auto" ? "alwaysIgnoreDefeated" : "none",
-        requiresTargets: value === "manual" ? "always" : "none"
-      };
+      return { ...TARGETING_PRESETS[value] };
     },
     getSettingsForSecondaryChoice(value) {
-      const baseConfirmation = {
-        enabled: false,
-        always: false,
-        noneTargeted: false,
-        hasAttack: false,
-        hasCreatureTarget: false,
-        targetSelf: false,
-        hasAoE: false,
-        hasRangedAoE: false,
-        longRange: false,
-        inCover: false,
-        allies: false,
-        mixedDisposition: false
-      };
-
-      if (value === "disabled") {
-        return { targetConfirmation: baseConfirmation };
-      } else if (value === "whenNeeded") {
-        return {
-          targetConfirmation: {
-            ...baseConfirmation,
-            enabled: true,
-            noneTargeted: true,
-            hasAttack: true,
-            hasCreatureTarget: true,
-            longRange: true,
-            inCover: true,
-            mixedDisposition: true
-          }
-        };
-      } else { // always
-        return {
-          targetConfirmation: {
-            ...baseConfirmation,
-            enabled: true,
-            always: true
-          }
-        };
-      }
+      return TARGET_CONFIRMATION_PRESETS[value];
     }
   },
   // Step 5: Check Hits, Flanking & Cover
@@ -317,9 +670,13 @@ export const WIZARD_STEPS = [
       {
         title: "midi-qol-setup-wizard.DetailedSection.HitDisplay",
         settings: ["dnd5e.attackRollVisibility", "autoCheckHit", "highlightSuccess", "coloredBorders", "attackPerTarget"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.ReactionsActions",
+        settings: ["enforceReactions", "enforceBonusActions", "recordAOO", "reactionTimeout", "showReactionAttackRoll"]
       }
     ],
-    getSettingsForChoice(value) {
+    getSettingsForChoice() {
       return {
         autoCheckHit: "all",
         "dnd5e.attackRollVisibility": "all",
@@ -341,14 +698,40 @@ export const WIZARD_STEPS = [
     description: "midi-qol-setup-wizard.Steps.Saves.Description",
     inlineSettings: ["autoCheckSaves"],
     choices: [
+      { value: "auto", label: "midi-qol-setup-wizard.Steps.Saves.Auto", description: "midi-qol-setup-wizard.Steps.Saves.AutoDesc" },
       { value: "gm", label: "midi-qol-setup-wizard.Steps.Saves.GM", description: "midi-qol-setup-wizard.Steps.Saves.GMDesc" },
-      { value: "player", label: "midi-qol-setup-wizard.Steps.Saves.Player", description: "midi-qol-setup-wizard.Steps.Saves.PlayerDesc" },
-      { value: "auto", label: "midi-qol-setup-wizard.Steps.Saves.Auto", description: "midi-qol-setup-wizard.Steps.Saves.AutoDesc" }
+      { value: "player", label: "midi-qol-setup-wizard.Steps.Saves.Player", description: "midi-qol-setup-wizard.Steps.Saves.PlayerDesc", inlineSetting: "playerRollSaves" }
     ],
+    // Filter playerRollSaves options - show all options but mark inactive modules
+    getFilteredOptions(settingKey) {
+      if (settingKey !== "playerRollSaves") return null;
+      const notActiveText = game.i18n.localize("midi-qol-setup-wizard.NotActive");
+      const allOptions = [
+        ["noneDialogPrivate", "midi-qol.playerRollSavesOptions.noneDialogPrivate"],
+        ["noneDialogPublic", "midi-qol.playerRollSavesOptions.noneDialogPublic"],
+        ["chat", "midi-qol.playerRollSavesOptions.chat"]
+      ];
+      // Add module-dependent options - mark inactive modules
+      const moduleOptions = [
+        { value: "mtb", labelKey: "midi-qol.playerRollSavesOptions.mtb", moduleId: "monks-tokenbar" },
+        { value: "ftb", labelKey: "midi-qol.playerRollSavesOptions.ftb", moduleId: "flash-rolls-5e" },
+        { value: "rer", labelKey: "midi-qol.playerRollSavesOptions.rer", moduleId: "epic-rolls-5e" }
+      ];
+      for (const opt of moduleOptions) {
+        if (game.modules.get(opt.moduleId)?.active) {
+          allOptions.push([opt.value, opt.labelKey]);
+        } else {
+          // Localize and append "(Not Active)" for inactive modules
+          const localizedLabel = game.i18n.localize(opt.labelKey);
+          allOptions.push([opt.value, `${localizedLabel} (${notActiveText})`]);
+        }
+      }
+      return allOptions;
+    },
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.SavingThrows",
-        settings: ["autoCheckSaves", "playerRollSaves", "rollNPCSaves", "rollNPCLinkedSaves"]
+        settings: ["playerRollSaves", "rollNPCSaves", "rollNPCLinkedSaves", "playerSaveTimeout"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.SaveDisplay",
@@ -356,14 +739,7 @@ export const WIZARD_STEPS = [
       }
     ],
     getSettingsForChoice(value) {
-      return {
-        autoCheckSaves: "allShow",
-        playerRollSaves: value === "auto" ? "auto" : value === "player" ? "noneDialogPrivate" : "none",
-        rollNPCSaves: "auto",
-        rollNPCLinkedSaves: "auto",
-        "dnd5e.challengeVisibility": value === "gm" ? "none" : "all",
-        displaySaveAdvantage: true
-      };
+      return { ...SAVES_PRESETS[value] };
     }
   },
   // Step 7: Damage Application
@@ -373,8 +749,9 @@ export const WIZARD_STEPS = [
     description: "midi-qol-setup-wizard.Steps.Damage.Description",
     choices: [
       { value: "auto", label: "midi-qol-setup-wizard.Steps.Damage.Auto", description: "midi-qol-setup-wizard.Steps.Damage.AutoDesc" },
+      { value: "autoNPC", label: "midi-qol-setup-wizard.Steps.Damage.AutoNPC", description: "midi-qol-setup-wizard.Steps.Damage.AutoNPCDesc" },
       { value: "card", label: "midi-qol-setup-wizard.Steps.Damage.Card", description: "midi-qol-setup-wizard.Steps.Damage.CardDesc" },
-      { value: "click", label: "midi-qol-setup-wizard.Steps.Damage.Click", description: "midi-qol-setup-wizard.Steps.Damage.ClickDesc" }
+      { value: "no", label: "midi-qol-setup-wizard.Steps.Damage.No", description: "midi-qol-setup-wizard.Steps.Damage.NoDesc" }
     ],
     checkboxOptions: [
       {
@@ -387,7 +764,7 @@ export const WIZARD_STEPS = [
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageApplication",
-        settings: ["autoApplyDamage", "playerDamageCard", "addChatDamageButtons", "damageImmunities"]
+        settings: ["autoApplyDamage", "playerDamageCard", "playerCardDamageDifferent", "addChatDamageButtons", "damageImmunities"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.BleedingDead",
@@ -404,19 +781,14 @@ export const WIZARD_STEPS = [
       }
     ],
     getSettingsForChoice(value) {
-      return {
-        autoApplyDamage: value === "auto" ? "yesCard" : value === "click" ? "yesCardNPC" : "noCard",
-        playerDamageCard: "none",
-        addChatDamageButtons: value === "card" ? "both" : "none",
-        damageImmunities: value === "auto" ? "immunityPhysical" : "none"
-      };
+      return { ...DAMAGE_PRESETS[value] };
     },
     getSettingsForCheckbox(checkboxId, enabled) {
       if (checkboxId === "enableBleedingDead") {
         return {
           addWounded: enabled ? 50 : 0,
-          addWoundedStyle: enabled ? "normal" : "none",
-          midiWoundedCondition: enabled ? "wounded" : "none",
+          addWoundedStyle: enabled ? "overlay" : "none",
+          midiWoundedCondition: enabled ? "bleeding" : "none",
           addDead: enabled ? "overlay" : "none",
           midiDeadCondition: enabled ? "dead" : "none",
           midiUnconsciousCondition: enabled ? "unconscious" : "none",
@@ -443,40 +815,14 @@ export const WIZARD_STEPS = [
       "singleConcentrationRoll",
       "removeConcentrationEffects",
       "tempHPDamageConcentrationCheck",
-      "concentrationIncapacitatedConditionCheck"
+      "concentrationIncapacitatedConditionCheck",
+      "savesBeforeDamage"
     ],
     getSettingsForChoice(value) {
-      if (value === "full") {
-        return {
-          doConcentrationCheck: "item",
-          removeConcentration: true,
-          singleConcentrationRoll: true,
-          removeConcentrationEffects: "effectsTemplates",
-          tempHPDamageConcentrationCheck: true,
-          concentrationIncapacitatedConditionCheck: true
-        };
-      } else if (value === "prompt") {
-        return {
-          doConcentrationCheck: "chat",
-          removeConcentration: true,
-          singleConcentrationRoll: false,
-          removeConcentrationEffects: "effects",
-          tempHPDamageConcentrationCheck: false,
-          concentrationIncapacitatedConditionCheck: true
-        };
-      } else { // manual
-        return {
-          doConcentrationCheck: "none",
-          removeConcentration: false,
-          singleConcentrationRoll: false,
-          removeConcentrationEffects: "none",
-          tempHPDamageConcentrationCheck: false,
-          concentrationIncapacitatedConditionCheck: false
-        };
-      }
+      return { ...CONCENTRATION_PRESETS[value] };
     }
   },
-  // Step 9: Optional Rules
+  // Step 9: Other Settings
   {
     id: "rules",
     title: "midi-qol-setup-wizard.Steps.Rules.Title",
@@ -484,6 +830,7 @@ export const WIZARD_STEPS = [
     choices: [],
     hideCustomChoice: true,
     alwaysShowSections: true,
+    showSettingHints: true,
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.Range",
@@ -491,14 +838,22 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.Visibility",
-        settings: ["invisAdvantage", "hiddenAdvantage"]
+        settings: ["invisAdvantage", "hiddenAdvantage", "invisVision"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.HouseRules",
         settings: ["optionalCritRule", "criticalNat20", "criticalSaves", "incapacitated", "distanceIncludesHeight", "challengeModeArmor"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.SummonsTransformations",
+        settings: ["autoRemoveSummonedCreature", "autoUndoTransformations"]
+      },
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.WorkflowTiming",
+        settings: ["waitForDamageApplication"]
       }
     ],
-    getSettingsForChoice(value) {
+    getSettingsForChoice() {
       return {
         optionalRulesEnabled: false
       };
