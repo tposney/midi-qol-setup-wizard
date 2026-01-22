@@ -4,7 +4,13 @@ This document shows what midi-qol settings are applied for each top-level choice
 
 ---
 
-## Step 1: Automation Profile
+## Step 1: Installed Modules
+
+No settings are applied. This step displays module status only.
+
+---
+
+## Step 2: Automation Profile
 
 Top-level dropdown that sets overall automation level.
 
@@ -19,15 +25,15 @@ gmAutoAttack: true
 gmAutoFastForwardAttack: true
 gmAutoDamage: "onHit"
 gmAutoFastForwardDamage: true
-autoCheckHit: "all"
-autoTarget: "wallsBlockIgnoreDefeated"
-rangeTarget: "alwaysIgnoreDefeated"
-autoCheckSaves: "allShow"
-autoApplyDamage: "yesCard"
 autoItemEffects: "applyRemove"
 autoCEEffects: "itempri"
-addChatDamageButtons: "gm"
+nearbyFoe: 5
 attackPerTarget: false
+autoRemoveSummonedCreature: true
+autoUndoTransformations: true
+enforceBonusActions: "displayOnly"
+enforceReactions: "displayOnly"
+recordAOO: "all"
 ```
 
 ### Semi Automation
@@ -41,15 +47,13 @@ gmAutoAttack: true
 gmAutoFastForwardAttack: true
 gmAutoDamage: "onHit"
 gmAutoFastForwardDamage: true
-autoCheckHit: "all"
-autoTarget: "none"
-rangeTarget: "none"
-autoCheckSaves: "allShow"
-autoApplyDamage: "yesCardNPC"
 autoItemEffects: "applyRemove"
 autoCEEffects: "none"
-addChatDamageButtons: "gm"
+nearbyFoe: 5
 attackPerTarget: false
+enforceBonusActions: "displayOnly"
+enforceReactions: "displayOnly"
+recordAOO: "all"
 ```
 
 ### Minimal Automation
@@ -63,39 +67,66 @@ gmAutoAttack: false
 gmAutoFastForwardAttack: false
 gmAutoDamage: "none"
 gmAutoFastForwardDamage: false
-autoCheckHit: "none"
-autoTarget: "none"
-rangeTarget: "none"
-autoCheckSaves: "none"
-autoApplyDamage: "no"
 autoItemEffects: "off"
 autoCEEffects: "none"
-addChatDamageButtons: "gm"
+nearbyFoe: 0
 attackPerTarget: false
+enforceBonusActions: "none"
+enforceReactions: "none"
+recordAOO: "none"
 ```
 
 *Note: If CPR (Cauldron of Plentiful Resources) is active, `autoRollDamage` and `gmAutoDamage` are set to "onHit" instead of "none" for compatibility.*
 
-### Profile Dropdowns (None/Enabled toggles)
+### Profile Dropdowns
 
-These dropdowns on the Profile tab allow enabling/disabling groups of settings:
+The Profile tab has dropdowns that control groups of settings. Some delegate to downstream steps.
 
-| Dropdown | None Settings | Enabled Settings |
-|----------|--------------|------------------|
-| Auto Roll Attacks & Damage | `autoRollAttack: false`, `autoFastForward: "off"`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoFastForwardAttack: false`, `gmAutoDamage: "none"*`, `gmAutoFastForwardDamage: false` | `autoRollAttack: true`, `autoFastForward: "all"`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoFastForwardAttack: true`, `gmAutoDamage: "onHit"`, `gmAutoFastForwardDamage: true` |
-| Auto Target | `autoTarget: "none"`, `rangeTarget: "none"` | `autoTarget: "wallsBlockIgnoreDefeated"`, `rangeTarget: "alwaysIgnoreDefeated"` |
-| Check Hits | `autoCheckHit: "none"`, `coverCalculation: "none"` | `autoCheckHit: "all"`, `coverCalculation: <first active cover module or "none">` |
-| Check Saves | `autoCheckSaves: "none"` | `autoCheckSaves: "allShow"` |
-| Apply Damage | `autoApplyDamage: "noCard"`, `playerDamageCard: "none"`, `addChatDamageButtons: "gm"`, `damageImmunities: "none"`, `addWounded: 0`, `addWoundedStyle: "none"`, `midiWoundedCondition: "none"`, `addDead: "none"`, `midiDeadCondition: "none"`, `midiUnconsciousCondition: "none"`, `markPlayerDefeated: false`, `markNonPlayerDefeated: false` | `autoApplyDamage: "yesCard"`, `playerDamageCard: "none"`, `addChatDamageButtons: "gm"`, `damageImmunities: "immunityPhysical"`, `addWounded: 50`, `addWoundedStyle: "overlay"`, `midiWoundedCondition: "bleeding"`, `addDead: "overlay"`, `midiDeadCondition: "dead"`, `midiUnconsciousCondition: "unconscious"`, `markPlayerDefeated: false`, `markNonPlayerDefeated: true` |
-| Apply Effects | `autoItemEffects: "off"`, `autoCEEffects: "none"` | `autoItemEffects: "applyRemove"`, `autoCEEffects: "itempri"` |
+#### Auto Roll Attacks & Damage (None/Enabled)
+
+| State | Settings |
+|-------|----------|
+| None | `autoRollAttack: false`, `autoFastForward: "off"`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoFastForwardAttack: false`, `gmAutoDamage: "none"*`, `gmAutoFastForwardDamage: false` |
+| Enabled | `autoRollAttack: true`, `autoFastForward: "all"`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoFastForwardAttack: true`, `gmAutoDamage: "onHit"`, `gmAutoFastForwardDamage: true` |
 
 *CPR compatibility: "none" becomes "onHit" when CPR is active.
 
----
+#### Auto Target (Multi-option, syncs to Targeting step)
 
-## Step 2: Installed Modules
+| Value | Settings |
+|-------|----------|
+| Auto | `autoTarget: "wallsBlockIgnoreDefeated"`, `rangeTarget: "alwaysIgnoreDefeated"`, `requiresTargets: "always"`, `enforceSingleWeaponTarget: true`, `checkRange: "longfail"` |
+| Mixed | `autoTarget: "wallsBlockIgnoreDefeated"`, `rangeTarget: "alwaysIgnoreDefeated"`, `requiresTargets: "combat"`, `enforceSingleWeaponTarget: false`, `checkRange: "none"` |
+| Manual | `autoTarget: "none"`, `rangeTarget: "none"`, `requiresTargets: "none"`, `enforceSingleWeaponTarget: false`, `checkRange: "none"` |
 
-No settings are applied. This step displays module status only.
+#### Check Hits (Multi-option, syncs to Check Hits step)
+
+| Value | Settings |
+|-------|----------|
+| all/whisper/gmOnly | `autoCheckHit: <value>`, `doReactions: "all"`, `gmDoReactions: "all"`, `checkFlanking: "midiFlanking"`, `coverCalculation: <first active cover module or "none">` |
+| none | `autoCheckHit: "none"`, `doReactions: "none"`, `gmDoReactions: "none"`, `checkFlanking: "off"`, `coverCalculation: "none"` |
+
+#### Check Saves (Multi-option, syncs to Saves step)
+
+| Value | Settings |
+|-------|----------|
+| allShow/all/allNoRoll/whisper/gmOnly/none | `autoCheckSaves: <value>` |
+
+#### Apply Damage (Multi-option, syncs to Damage step)
+
+| Value | Settings |
+|-------|----------|
+| auto | `autoApplyDamage: "yesCard"`, `playerDamageCard: "playerresults"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
+| autoNPC | `autoApplyDamage: "yesCardNPC"`, `playerDamageCard: "playerresults"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
+| card | `autoApplyDamage: "noCard"`, `playerDamageCard: "none"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
+| no | `autoApplyDamage: "none"`, `playerDamageCard: "none"`, `damageImmunities: "none"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
+
+#### Apply Effects (None/Enabled)
+
+| State | Settings |
+|-------|----------|
+| None | `autoItemEffects: "off"`, `autoCEEffects: "none"` |
+| Enabled | `autoItemEffects: "applyRemove"`, `autoCEEffects: "itempri"` |
 
 ---
 
@@ -111,9 +142,10 @@ mergeCardCondensed: false
 ghostRolls: false
 highlightSuccess: true
 coloredBorders: "borderNamesText"
-playerDamageCard: "npcplayerbuttons"
-addChatDamageButtons: "gm"
 displayBonusRolls: true
+rollAlternate: "adv"
+highLightCriticalAttackOnly: false
+addChatDamageButtons: "gm"
 criticalDamage: "default"
 criticalDamageGM: "default"
 ```
@@ -126,9 +158,10 @@ mergeCardCondensed: false
 ghostRolls: true
 highlightSuccess: true
 coloredBorders: "none"
-playerDamageCard: "none"
-addChatDamageButtons: "gm"
 displayBonusRolls: false
+rollAlternate: "formulaadv"
+highLightCriticalAttackOnly: true
+addChatDamageButtons: "gm"
 criticalDamage: "default"
 criticalDamageGM: "default"
 ```
@@ -141,9 +174,10 @@ mergeCardCondensed: true
 ghostRolls: true
 highlightSuccess: false
 coloredBorders: "none"
-playerDamageCard: "none"
-addChatDamageButtons: "gm"
 displayBonusRolls: false
+rollAlternate: "formulaadv"
+highLightCriticalAttackOnly: true
+addChatDamageButtons: "gm"
 criticalDamage: "default"
 criticalDamageGM: "default"
 ```
@@ -158,21 +192,27 @@ Controls how targets are selected.
 ```
 autoTarget: "wallsBlockIgnoreDefeated"
 rangeTarget: "alwaysIgnoreDefeated"
-requiresTargets: "none"
+requiresTargets: "always"
+enforceSingleWeaponTarget: true
+checkRange: "longfail"
+```
+
+### Mixed Targeting
+```
+autoTarget: "wallsBlockIgnoreDefeated"
+rangeTarget: "alwaysIgnoreDefeated"
+requiresTargets: "combat"
+enforceSingleWeaponTarget: false
+checkRange: "none"
 ```
 
 ### Manual Targeting
 ```
 autoTarget: "none"
 rangeTarget: "none"
-requiresTargets: "always"
-```
-
-### Mixed Targeting
-```
-autoTarget: "wallsBlockIgnoreDefeated"
-rangeTarget: "none"
 requiresTargets: "none"
+enforceSingleWeaponTarget: false
+checkRange: "none"
 ```
 
 ### Target Confirmation (Secondary Choice)
@@ -202,13 +242,24 @@ attackPerTarget: false
 activeDefence: false
 ```
 
+Inline settings on this step: `autoCheckHit`, `doReactions`, `gmDoReactions`, `checkFlanking`, `coverCalculation`
+
 ---
 
 ## Step 6: Saving Throws
 
 Controls who rolls saving throws.
 
-*Note: `autoCheckSaves` is NOT set by the top-level choice here. It is controlled by the "Check Saves" dropdown on Tab 1 (Profile) or via the inline setting on this tab.*
+*Note: `autoCheckSaves` is controlled by the "Check Saves" dropdown on the Profile tab or via the inline setting on this tab.*
+
+### Auto Roll Saves
+```
+playerRollSaves: "auto"
+rollNPCSaves: "auto"
+rollNPCLinkedSaves: "auto"
+dnd5e.challengeVisibility: "all"
+displaySaveAdvantage: true
+```
 
 ### GM Rolls Saves
 ```
@@ -228,14 +279,7 @@ dnd5e.challengeVisibility: "all"
 displaySaveAdvantage: true
 ```
 
-### Auto Roll Saves
-```
-playerRollSaves: "auto"
-rollNPCSaves: "auto"
-rollNPCLinkedSaves: "auto"
-dnd5e.challengeVisibility: "all"
-displaySaveAdvantage: true
-```
+Inline setting on this step: `autoCheckSaves`
 
 ---
 
@@ -246,33 +290,37 @@ Controls how damage is applied to tokens.
 ### Auto Apply
 ```
 autoApplyDamage: "yesCard"
-playerDamageCard: "none"
-addChatDamageButtons: "gm"
+playerDamageCard: "playerresults"
 damageImmunities: "immunityPhysical"
+playerCardDamageDifferent: false
+addChatDamageButtons: "gm"
 ```
 
 ### Auto NPCs, Manual PCs
 ```
 autoApplyDamage: "yesCardNPC"
-playerDamageCard: "none"
+playerDamageCard: "playerresults"
+damageImmunities: "immunityPhysical"
+playerCardDamageDifferent: false
 addChatDamageButtons: "gm"
-damageImmunities: "none"
 ```
 
 ### Show Card Only
 ```
 autoApplyDamage: "noCard"
 playerDamageCard: "none"
+damageImmunities: "immunityPhysical"
+playerCardDamageDifferent: false
 addChatDamageButtons: "gm"
-damageImmunities: "none"
 ```
 
 ### No Damage Application
 ```
-autoApplyDamage: "no"
+autoApplyDamage: "none"
 playerDamageCard: "none"
-addChatDamageButtons: "gm"
 damageImmunities: "none"
+playerCardDamageDifferent: false
+addChatDamageButtons: "gm"
 ```
 
 ### Bleeding & Dead Checkbox
@@ -320,7 +368,7 @@ concentrationIncapacitatedConditionCheck: false
 
 ---
 
-## Step 9: Optional Rules
+## Step 9: Other Settings
 
 This step uses section-based settings (no top-level choices). All settings default to off/none.
 
@@ -333,6 +381,7 @@ This step uses section-based settings (no top-level choices). All settings defau
 ### Visibility Settings
 - `invisAdvantage` - Invisible attackers have advantage
 - `hiddenAdvantage` - Hidden attackers have advantage
+- `invisVision` - How invisibility affects vision
 
 ### House Rules
 - `optionalCritRule` - Optional critical hit rules
@@ -341,3 +390,10 @@ This step uses section-based settings (no top-level choices). All settings defau
 - `incapacitated` - Incapacitated grants advantage to attackers
 - `distanceIncludesHeight` - Include height in distance calculations
 - `challengeModeArmor` - Challenge mode armor rules
+
+### Summons & Transformations
+- `autoRemoveSummonedCreature` - Auto remove summoned creatures
+- `autoUndoTransformations` - Auto undo transformations
+
+### Workflow Timing
+- `waitForDamageApplication` - Wait for damage to be applied before continuing
