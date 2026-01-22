@@ -8,6 +8,7 @@
   - profileDropdowns: array of profile dropdown configs with {id, label, description, options, currentValue}
   - hasCustomizations: boolean indicating if there are customizations
   - customizations: array of customization objects
+  - canReapplyProfile: boolean indicating if reapply button should be shown
 --}}
 <section class="wizard-dropdown-section">
   <div class="wizard-dropdown-row">
@@ -15,6 +16,11 @@
     <select class="wizard-dropdown-select profile-dropdown">
       {{selectOptions dropdownOptions.options selected=dropdownOptions.currentValue localize=true}}
     </select>
+    {{#if canReapplyProfile}}
+    <button type="button" class="wizard-reapply-profile" data-tooltip="{{localize 'midi-qol-setup-wizard.ReapplyProfile.Hint'}}">
+      <i class="fas fa-redo"></i>
+    </button>
+    {{/if}}
   </div>
   {{!-- Customizations indicator (shown when detailed settings differ from preset) --}}
   {{#if hasCustomizations}}
@@ -31,7 +37,7 @@
 {{#if hasProfileDropdowns}}
 <section class="wizard-profile-dropdowns">
   {{#each profileDropdowns}}
-  <div class="wizard-profile-dropdown-row">
+  <div class="wizard-profile-dropdown-row{{#if differsFromProfile}} differs-from-profile{{/if}}">
     <div class="profile-dropdown-info">
       <span class="profile-dropdown-label">{{label}}</span>
       {{#if description}}<span class="profile-dropdown-description">{{description}}</span>{{/if}}

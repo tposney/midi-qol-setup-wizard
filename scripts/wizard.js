@@ -10,6 +10,7 @@ import { SETTING_DEFINITIONS } from "./setting-definitions.js";
 import { MODULE_DEFINITIONS, AUTOMATION_PROFILES } from "./module-definitions.js";
 import { WIZARD_STEPS } from "./wizard-steps.js";
 import { isCPRActive, getCPRIncompatibilities } from "./cpr-compatibility.js";
+import { registerTour } from "./wizard-tour.js";
 
 const MODULE_ID = "midi-qol-setup-wizard";
 
@@ -51,7 +52,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   #currentStep = 0;
   #simpleChoices = {};
   #secondaryChoices = {};
-  #detailedSettings = {};
+  #shadowSettings = {};  // Flat shadow copy: {settingKey: value} - single source of truth for all settings
   #detailedMode = {};
   #checkboxOptions = {};
   #initialState = null;
@@ -252,52 +253,80 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       const currentSettings = game.settings.get("midi-qol", "ConfigSettings");
       const targetConfirmation = game.settings.get("midi-qol", "TargetConfirmation") || {};
 
+      // Collect ALL setting keys from ALL steps (deduplicated)
+      const allSettingKeys = new Set();
       for (const step of WIZARD_STEPS) {
-        this.#detailedSettings[step.id] = {};
-
-        const allStepSettings = this.#getStepSettingKeys(step);
-        for (const settingKey of allStepSettings) {
-          const def = SETTING_DEFINITIONS[settingKey];
-          if (!def) continue;
-
-          let currentValue;
-          if (def.isDnd5eSetting) {
-            const dnd5eKey = settingKey.replace("dnd5e.", "");
-            currentValue = game.settings.get("dnd5e", dnd5eKey);
-          } else if (def.isOptionalRule) {
-            currentValue = currentSettings.optionalRules?.[settingKey] ?? this.#getDefaultForSetting(settingKey);
-          } else if (def.isMidiTopLevel) {
-            const settingPascalCase = settingKey.charAt(0).toUpperCase() + settingKey.slice(1);
-            currentValue = game.settings.get("midi-qol", settingPascalCase);
-          } else {
-            currentValue = currentSettings[settingKey] ?? this.#getDefaultForSetting(settingKey);
-          }
-
-          this.#detailedSettings[step.id][settingKey] = currentValue;
-        }
-
-        this.#simpleChoices[step.id] = this.#findMatchingChoice(step);
-
-        if (step.checkboxOptions && step.getSettingsForCheckbox) {
-          for (const opt of step.checkboxOptions) {
-            const enabled = this.#isCheckboxEnabledFromSettings(step, opt.id);
-            this.#checkboxOptions[step.id][opt.id] = enabled;
-          }
+        for (const key of this.#getStepSettingKeys(step)) {
+          allSettingKeys.add(key);
         }
       }
 
-      for (const step of WIZARD_STEPS) {
-        if (step.secondaryChoices && step.getSettingsForSecondaryChoice) {
-          this.#secondaryChoices[step.id] = this.#findMatchingSecondaryChoice(step, targetConfirmation);
-        }
+      // Load each setting once into the flat shadow
+      this.#shadowSettings = {};
+      for (const settingKey of allSettingKeys) {
+        const def = SETTING_DEFINITIONS[settingKey];
+        if (!def) continue;
+        this.#shadowSettings[settingKey] = this.#readSettingValue(settingKey, def, currentSettings);
       }
 
-      this.#simpleChoices.profile = this.#findMatchingProfile() || "full";
+      // Try to restore saved wizard state (profile and step choices)
+      // Only restore if we have valid saved choices (not empty/undefined)
+      const savedState = game.settings.get(MODULE_ID, "wizardState") || {};
+      const hasSavedState = savedState.simpleChoices && Object.keys(savedState.simpleChoices).length > 0;
+
+      if (hasSavedState) {
+        // Restore saved choices
+        if (savedState.simpleChoices) {
+          this.#simpleChoices = { ...savedState.simpleChoices };
+        }
+        if (savedState.secondaryChoices) {
+          this.#secondaryChoices = { ...this.#secondaryChoices, ...savedState.secondaryChoices };
+        }
+        if (savedState.checkboxOptions) {
+          for (const [stepId, opts] of Object.entries(savedState.checkboxOptions)) {
+            if (!this.#checkboxOptions[stepId]) this.#checkboxOptions[stepId] = {};
+            Object.assign(this.#checkboxOptions[stepId], opts);
+          }
+        }
+        // Restore last viewed step, or default to step 2 (profile step, index 1) for returning users
+        if (typeof savedState.lastStep === "number" && savedState.lastStep >= 0 && savedState.lastStep < WIZARD_STEPS.length) {
+          this.#currentStep = savedState.lastStep;
+        } else {
+          // Default to profile step (index 1) for returning users
+          this.#currentStep = 1;
+        }
+        console.log("midi-qol-setup-wizard: Restored saved wizard state:", savedState);
+      } else {
+        // No saved state - determine choices from current settings
+        for (const step of WIZARD_STEPS) {
+          this.#simpleChoices[step.id] = this.#findMatchingChoice(step);
+
+          if (step.checkboxOptions && step.getSettingsForCheckbox) {
+            for (const opt of step.checkboxOptions) {
+              const enabled = this.#isCheckboxEnabledFromSettings(step, opt.id);
+              this.#checkboxOptions[step.id][opt.id] = enabled;
+            }
+          }
+        }
+
+        // Handle secondary choices (like TargetConfirmation)
+        for (const step of WIZARD_STEPS) {
+          if (step.secondaryChoices && step.getSettingsForSecondaryChoice) {
+            this.#secondaryChoices[step.id] = this.#findMatchingSecondaryChoice(step, targetConfirmation);
+          }
+        }
+
+        // On first run, set recommended defaults
+        // Profile defaults to "custom" - don't change any settings, lets users see their current settings
+        this.#simpleChoices.profile = "custom";
+        // Saves defaults to "player" - players roll their own saves (recommended)
+        this.#simpleChoices.saves = "player";
+      }
 
     } catch (e) {
       console.warn("midi-qol-setup-wizard: Could not read current settings, using defaults", e);
-      this.#simpleChoices.profile = "full";
-      this.#applyProfileDefaults("full");
+      // Even on error, default to "custom" to avoid overwriting settings
+      this.#simpleChoices.profile = "custom";
     }
   }
 
@@ -305,7 +334,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#initialState = {
       simpleChoices: JSON.parse(JSON.stringify(this.#simpleChoices)),
       secondaryChoices: JSON.parse(JSON.stringify(this.#secondaryChoices)),
-      detailedSettings: JSON.parse(JSON.stringify(this.#detailedSettings)),
+      shadowSettings: JSON.parse(JSON.stringify(this.#shadowSettings)),
       checkboxOptions: JSON.parse(JSON.stringify(this.#checkboxOptions))
     };
   }
@@ -317,7 +346,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const currentState = {
       simpleChoices: this.#simpleChoices,
       secondaryChoices: this.#secondaryChoices,
-      detailedSettings: this.#detailedSettings,
+      shadowSettings: this.#shadowSettings,
       checkboxOptions: this.#checkboxOptions
     };
 
@@ -370,6 +399,9 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const def = SETTING_DEFINITIONS[settingKey];
     if (!def) return null;
 
+    // Use explicit default if defined
+    if (def.default !== undefined) return def.default;
+
     if (def.type === "boolean") return false;
     if (def.type === "number") return 0;
     if (def.type === "select" && def.options?.length > 0) {
@@ -378,18 +410,36 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     return null;
   }
 
+  /**
+   * Read a setting value from the appropriate source based on its definition flags
+   * @param {string} settingKey - The setting key
+   * @param {Object} def - The setting definition from SETTING_DEFINITIONS
+   * @param {Object} configSettings - The current midi-qol ConfigSettings object
+   * @returns {*} The current value of the setting
+   */
+  #readSettingValue(settingKey, def, configSettings) {
+    if (def?.isDnd5eSetting) {
+      const dnd5eKey = settingKey.replace("dnd5e.", "");
+      return game.settings.get("dnd5e", dnd5eKey);
+    } else if (def?.isOptionalRule) {
+      return configSettings.optionalRules?.[settingKey] ?? this.#getDefaultForSetting(settingKey);
+    } else if (def?.isMidiTopLevel) {
+      const pascalKey = settingKey.charAt(0).toUpperCase() + settingKey.slice(1);
+      return game.settings.get("midi-qol", pascalKey);
+    } else {
+      return configSettings[settingKey] ?? this.#getDefaultForSetting(settingKey);
+    }
+  }
+
   #findMatchingChoice(step) {
     if (!step.getSettingsForChoice) return step.choices[0]?.value;
-
-    const currentSettings = this.#detailedSettings[step.id];
-    if (!currentSettings) return step.choices[0]?.value;
 
     for (const choice of step.choices) {
       const choiceSettings = step.getSettingsForChoice(choice.value);
       let matches = true;
 
       for (const [key, expectedValue] of Object.entries(choiceSettings)) {
-        if (currentSettings[key] !== expectedValue) {
+        if (this.#shadowSettings[key] !== expectedValue) {
           matches = false;
           break;
         }
@@ -402,10 +452,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #isCheckboxEnabledFromSettings(step, checkboxId) {
-    const currentSettings = this.#detailedSettings[step.id];
-
     if (step.isCheckboxEnabled) {
-      return step.isCheckboxEnabled(checkboxId, currentSettings);
+      return step.isCheckboxEnabled(checkboxId, this.#shadowSettings);
     }
 
     if (!step.getSettingsForCheckbox) return false;
@@ -417,11 +465,11 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     let disabledScore = 0;
 
     for (const [key, enabledValue] of Object.entries(enabledSettings)) {
-      if (currentSettings[key] === enabledValue) enabledScore++;
+      if (this.#shadowSettings[key] === enabledValue) enabledScore++;
     }
 
     for (const [key, disabledValue] of Object.entries(disabledSettings)) {
-      if (currentSettings[key] === disabledValue) disabledScore++;
+      if (this.#shadowSettings[key] === disabledValue) disabledScore++;
     }
 
     return enabledScore > disabledScore;
@@ -474,158 +522,86 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#simpleChoices[stepId] = choiceValue;
     }
 
-    this.#detailedSettings = {};
+    // Reset shadow settings
+    this.#shadowSettings = {};
 
-    // First pass: Apply base settings for all steps
+    // First pass (forward): Apply preset settings for each step
     for (const step of WIZARD_STEPS) {
+      // Apply the step's preset settings
       if (step.getSettingsForChoice) {
         const choiceValue = this.#simpleChoices[step.id];
         if (choiceValue) {
-          this.#detailedSettings[step.id] = { ...step.getSettingsForChoice(choiceValue) };
+          const presetSettings = step.getSettingsForChoice(choiceValue);
+          for (const [key, val] of Object.entries(presetSettings)) {
+            this.#shadowSettings[key] = val;
+          }
         }
       }
 
+      // Apply checkbox settings
       if (step.checkboxOptions && step.getSettingsForCheckbox) {
         for (const opt of step.checkboxOptions) {
           const enabled = this.#checkboxOptions[step.id]?.[opt.id] ?? opt.defaultEnabled;
           const checkboxSettings = step.getSettingsForCheckbox(opt.id, enabled);
-          this.#detailedSettings[step.id] = {
-            ...this.#detailedSettings[step.id],
-            ...checkboxSettings
-          };
+          for (const [key, val] of Object.entries(checkboxSettings)) {
+            this.#shadowSettings[key] = val;
+          }
         }
       }
 
+      // Apply profile-specific setting overrides for this step
       if (profile.settingDefaults?.[step.id]) {
-        this.#detailedSettings[step.id] = {
-          ...this.#detailedSettings[step.id],
-          ...profile.settingDefaults[step.id]
-        };
+        for (const [key, val] of Object.entries(profile.settingDefaults[step.id])) {
+          this.#shadowSettings[key] = val;
+        }
       }
     }
 
-    // Second pass: Process profile dropdowns (after all target steps have their settings)
-    for (const step of WIZARD_STEPS) {
-      if (step.profileDropdowns) {
-        for (const dropdown of step.profileDropdowns) {
-          if (dropdown.targetStep) {
-            let dropdownSettings;
-
-            if (dropdown.isMultiOption) {
-              // For multi-option dropdowns, determine the current value from already-applied settings
-              // then get the full settings for that value
-              const targetSettings = this.#detailedSettings[dropdown.targetStep] || {};
-              const currentValue = dropdown.getCurrentValue(targetSettings);
-              dropdownSettings = dropdown.getSettingsForValue(currentValue);
-            } else {
-              // Standard none/enabled dropdown
-              const profileSettings = this.#detailedSettings[step.id] || {};
-              const isEnabled = dropdown.isEnabled(profileSettings);
-              dropdownSettings = isEnabled ? dropdown.enabledSettings() : dropdown.noneSettings();
-            }
-
-            this.#detailedSettings[dropdown.targetStep] = {
-              ...this.#detailedSettings[dropdown.targetStep],
-              ...dropdownSettings
-            };
-
-            // Also sync to the profile step so the dropdown shows the correct value
-            this.#detailedSettings[step.id] = {
-              ...this.#detailedSettings[step.id],
-              ...dropdownSettings
-            };
-          }
+    // Second pass (backward): Verify simpleChoices match what was applied
+    // This catches any cases where settingDefaults changed which preset matches
+    for (let i = WIZARD_STEPS.length - 1; i >= 0; i--) {
+      const step = WIZARD_STEPS[i];
+      if (step.choices?.length > 0) {
+        const matchingChoice = this.#findMatchingChoice(step);
+        if (matchingChoice) {
+          this.#simpleChoices[step.id] = matchingChoice;
         }
       }
     }
   }
 
   #isCustomSettings(step) {
-    if (!step.getSettingsForChoice) return false;
-
-    // Get the list of options to check against - either choices or dropdownOptions
-    const options = (step.choices && step.choices.length > 0)
-      ? step.choices
-      : (step.useDropdown && step.dropdownOptions)
-        ? step.dropdownOptions
-        : null;
-
-    if (!options || options.length === 0) return false;
-
-    const currentSettings = this.#detailedSettings[step.id];
-    if (!currentSettings) return false;
-
-    for (const option of options) {
-      const presetSettings = step.getSettingsForChoice(option.value);
-
-      let fullPresetSettings = { ...presetSettings };
-      if (step.checkboxOptions && step.getSettingsForCheckbox) {
-        for (const opt of step.checkboxOptions) {
-          const checkboxEnabled = this.#checkboxOptions[step.id]?.[opt.id] ?? opt.defaultEnabled;
-          const checkboxSettings = step.getSettingsForCheckbox(opt.id, checkboxEnabled);
-          fullPresetSettings = { ...fullPresetSettings, ...checkboxSettings };
-        }
-      }
-
-      let matches = true;
-      for (const [key, presetValue] of Object.entries(fullPresetSettings)) {
-        // Skip settings marked as excludeFromCustomCheck
-        const def = SETTING_DEFINITIONS[key];
-        if (def?.excludeFromCustomCheck) continue;
-
-        if (currentSettings[key] !== presetValue) {
-          matches = false;
-          break;
-        }
-      }
-
-      if (matches) return false;
-    }
-
-    return true;
+    return this.#findMatchingPreset(step) === null;
   }
 
   /**
-   * Find which preset (if any) matches the current detailed settings
+   * Find which preset (if any) matches the current shadow settings
    * @param {Object} step - The current step configuration
    * @returns {string|null} The value of the matching preset, or null if none match
    */
   #findMatchingPreset(step) {
     if (!step.getSettingsForChoice) return null;
 
-    const options = (step.choices && step.choices.length > 0)
-      ? step.choices
-      : (step.useDropdown && step.dropdownOptions)
-        ? step.dropdownOptions
-        : null;
-
-    if (!options || options.length === 0) return null;
-
-    const currentSettings = this.#detailedSettings[step.id];
-    if (!currentSettings) return null;
+    const options = (step.choices?.length > 0) ? step.choices
+      : (step.useDropdown && step.dropdownOptions) ? step.dropdownOptions
+      : null;
+    if (!options?.length) return null;
 
     for (const option of options) {
       const presetSettings = step.getSettingsForChoice(option.value);
-
       let fullPresetSettings = { ...presetSettings };
+
       if (step.checkboxOptions && step.getSettingsForCheckbox) {
         for (const opt of step.checkboxOptions) {
           const checkboxEnabled = this.#checkboxOptions[step.id]?.[opt.id] ?? opt.defaultEnabled;
-          const checkboxSettings = step.getSettingsForCheckbox(opt.id, checkboxEnabled);
-          fullPresetSettings = { ...fullPresetSettings, ...checkboxSettings };
+          Object.assign(fullPresetSettings, step.getSettingsForCheckbox(opt.id, checkboxEnabled));
         }
       }
 
-      let matches = true;
-      for (const [key, presetValue] of Object.entries(fullPresetSettings)) {
-        const def = SETTING_DEFINITIONS[key];
-        if (def?.excludeFromCustomCheck) continue;
-
-        if (currentSettings[key] !== presetValue) {
-          matches = false;
-          break;
-        }
-      }
+      const matches = Object.entries(fullPresetSettings).every(([key, presetValue]) => {
+        if (SETTING_DEFINITIONS[key]?.excludeFromCustomCheck) return true;
+        return this.#shadowSettings[key] === presetValue;
+      });
 
       if (matches) return option.value;
     }
@@ -647,9 +623,6 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const selectedChoice = this.#simpleChoices[step.id];
     if (!selectedChoice) return [];
 
-    const currentSettings = this.#detailedSettings[step.id];
-    if (!currentSettings) return [];
-
     // Get preset settings for the selected choice
     let presetSettings = step.getSettingsForChoice(selectedChoice);
     if (!presetSettings) return [];
@@ -669,7 +642,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       const def = SETTING_DEFINITIONS[key];
       if (def?.excludeFromCustomCheck) continue;
 
-      const currentValue = currentSettings[key];
+      const currentValue = this.#shadowSettings[key];
       if (currentValue !== presetValue) {
         // Get human-readable labels for the values
         const settingLabel = def?.label ? game.i18n.localize(def.label) : key;
@@ -705,11 +678,11 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   // Context Building Helpers
   // ============================================
 
-  #buildSettingData(settingKey, stepId) {
+  #buildSettingData(settingKey) {
     const def = SETTING_DEFINITIONS[settingKey];
     if (!def) return null;
 
-    const currentValue = this.#detailedSettings[stepId]?.[settingKey];
+    const currentValue = this.#shadowSettings[settingKey];
     let settingOptions = null;
 
     if (def.type === "select") {
@@ -784,44 +757,25 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #buildDetailedSections(step) {
-    const sections = [];
-    if (!step.expertSettingsSections) return sections;
+  #buildSettingsList(keys) {
+    if (!keys?.length) return [];
+    return keys.map(k => this.#buildSettingData(k)).filter(Boolean);
+  }
 
-    for (const section of step.expertSettingsSections) {
-      const sectionSettings = [];
-      for (const settingKey of section.settings) {
-        const settingData = this.#buildSettingData(settingKey, step.id);
-        if (settingData) sectionSettings.push(settingData);
-      }
-      sections.push({
-        title: game.i18n.localize(section.title),
-        settings: sectionSettings
-      });
-    }
-    return sections;
+  #buildDetailedSections(step) {
+    if (!step.expertSettingsSections) return [];
+    return step.expertSettingsSections.map(section => ({
+      title: game.i18n.localize(section.title),
+      settings: this.#buildSettingsList(section.settings)
+    }));
   }
 
   #buildDetailedSettings(step) {
-    const settings = [];
-    if (!step.expertSettings) return settings;
-
-    for (const settingKey of step.expertSettings) {
-      const settingData = this.#buildSettingData(settingKey, step.id);
-      if (settingData) settings.push(settingData);
-    }
-    return settings;
+    return this.#buildSettingsList(step.expertSettings);
   }
 
   #buildInlineSettings(step) {
-    const settings = [];
-    if (!step.inlineSettings) return settings;
-
-    for (const settingKey of step.inlineSettings) {
-      const settingData = this.#buildSettingData(settingKey, step.id);
-      if (settingData) settings.push(settingData);
-    }
-    return settings;
+    return this.#buildSettingsList(step.inlineSettings);
   }
 
   #buildCheckboxOptions(step) {
@@ -877,12 +831,41 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const dropdowns = [];
     if (!step.profileDropdowns) return dropdowns;
 
-    const currentSettings = this.#detailedSettings[step.id] || {};
+    // Get the current profile to check if dropdowns differ from profile defaults
+    const currentProfile = this.#simpleChoices.profile;
+    const profile = AUTOMATION_PROFILES[currentProfile];
+    const profileDefaults = profile?.defaults || {};
+
     for (const dropdown of step.profileDropdowns) {
       // Handle multi-option dropdowns (like applyDamage with 4 choices)
       if (dropdown.isMultiOption) {
-        const currentValue = dropdown.getCurrentValue(currentSettings);
+        const currentValue = dropdown.getCurrentValue(this.#shadowSettings);
         const isCustom = !dropdown.dropdownOptions.some(opt => opt.value === currentValue);
+
+        // Check if this dropdown's value differs from the profile default
+        let differsFromProfile = false;
+        if (dropdown.targetStep && currentProfile !== "custom") {
+          const defaultValue = profileDefaults[dropdown.targetStep];
+          const hasMatchingOption = dropdown.dropdownOptions.some(opt => opt.value === defaultValue);
+
+          if (hasMatchingOption) {
+            // The profile default directly matches a dropdown option (e.g., targeting, damage)
+            differsFromProfile = currentValue !== defaultValue;
+          } else {
+            // Look in settingDefaults for this step (e.g., checkHits, saves)
+            // These dropdowns control settings like autoCheckHit, autoCheckSaves
+            const stepDefaults = profile?.settingDefaults?.[dropdown.targetStep];
+            if (stepDefaults) {
+              // Find a setting value that matches a dropdown option
+              for (const value of Object.values(stepDefaults)) {
+                if (dropdown.dropdownOptions.some(opt => opt.value === value)) {
+                  differsFromProfile = currentValue !== value;
+                  break;
+                }
+              }
+            }
+          }
+        }
 
         // Build options object {value: localizationKey}
         const options = {};
@@ -897,14 +880,15 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           description: dropdown.description ? game.i18n.localize(dropdown.description) : null,
           isMultiOption: true,
           currentValue: isCustom ? "custom" : currentValue,
+          differsFromProfile,
           options
         });
       } else {
         // Standard none/enabled/custom dropdown
         let currentState;
-        if (dropdown.isNone(currentSettings)) {
+        if (dropdown.isNone(this.#shadowSettings)) {
           currentState = "none";
-        } else if (dropdown.isEnabled(currentSettings)) {
+        } else if (dropdown.isEnabled(this.#shadowSettings)) {
           currentState = "enabled";
         } else {
           currentState = "custom";
@@ -945,30 +929,19 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         outdated = foundry.utils.isNewerVersion(minVersion, installedVersion);
       }
 
-      // Pre-compute display properties for cleaner templates
-      let statusIcon, statusClass, badgeKey, badgeClass;
-
-      if (outdated) {
-        statusIcon = "fas fa-exclamation-triangle";
-        statusClass = "outdated";
-        badgeKey = "midi-qol-setup-wizard.Modules.OutOfDate";
-        badgeClass = "outdated";
-      } else if (active) {
-        statusIcon = "fas fa-check-circle";
-        statusClass = "active";
-        badgeKey = "midi-qol-setup-wizard.Modules.Active";
-        badgeClass = "active";
-      } else if (installed) {
-        statusIcon = isRequired ? "fas fa-times-circle" : "far fa-circle";
-        statusClass = "inactive";
-        badgeKey = "midi-qol-setup-wizard.Modules.Installed";
-        badgeClass = "installed";
-      } else {
-        statusIcon = "fas fa-times-circle";
-        statusClass = "inactive";
-        badgeKey = "midi-qol-setup-wizard.Modules.NotInstalled";
-        badgeClass = "missing";
-      }
+      // Status display config
+      const statusKey = outdated ? "outdated" : active ? "active" : installed ? "installed" : "missing";
+      const STATUS_CONFIG = {
+        outdated: { icon: "fas fa-exclamation-triangle", class: "outdated", badge: "OutOfDate", badgeClass: "outdated" },
+        active: { icon: "fas fa-check-circle", class: "active", badge: "Active", badgeClass: "active" },
+        installed: { icon: isRequired ? "fas fa-times-circle" : "far fa-circle", class: "inactive", badge: "Installed", badgeClass: "installed" },
+        missing: { icon: "fas fa-times-circle", class: "inactive", badge: "NotInstalled", badgeClass: "missing" }
+      };
+      const status = STATUS_CONFIG[statusKey];
+      const statusIcon = status.icon;
+      const statusClass = status.class;
+      const badgeKey = `midi-qol-setup-wizard.Modules.${status.badge}`;
+      const badgeClass = status.badgeClass;
 
       // Determine if module can be toggled (installed, and not an active required module)
       const canToggle = installed && !(isRequired && active);
@@ -1056,8 +1029,9 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const isDetailedMode = this.#detailedMode[step.id] || step.alwaysShowSections;
 
     // Build context data using helper methods
-    const detailedSectionsData = isDetailedMode ? this.#buildDetailedSections(step) : [];
-    const detailedSettingsData = isDetailedMode ? this.#buildDetailedSettings(step) : [];
+    // Always build detailed settings data so it's available when toggled via CSS (no re-render needed)
+    const detailedSectionsData = this.#buildDetailedSections(step);
+    const detailedSettingsData = this.#buildDetailedSettings(step);
     const inlineSettingsData = this.#buildInlineSettings(step);
     const checkboxOptionsData = this.#buildCheckboxOptions(step);
     const secondaryChoicesData = this.#buildSecondaryChoices(step);
@@ -1071,8 +1045,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     );
 
     // Check for CPR incompatibilities
-    const currentSettings = this.#detailedSettings[step.id] || {};
-    const cprIncompatibilities = getCPRIncompatibilities(currentSettings, SETTING_DEFINITIONS);
+    const cprIncompatibilities = getCPRIncompatibilities(this.#shadowSettings, SETTING_DEFINITIONS);
     const cprWarningsData = cprIncompatibilities.map(inc => ({
       setting: inc.label,
       message: game.i18n.format("midi-qol-setup-wizard.CPRWarning.SettingIncompatible", {
@@ -1107,11 +1080,11 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
               if (filteredOptions) {
                 // Filtered options are arrays [[value, labelKey], ...] - convert to object
                 options = Object.fromEntries(filteredOptions);
-                currentValue = this.#detailedSettings[step.id]?.[settingKey] ?? filteredOptions[0]?.[0];
+                currentValue = this.#shadowSettings[settingKey] ?? filteredOptions[0]?.[0];
               } else {
                 // Definition options are already objects {value: labelKey}
                 options = def.options;
-                currentValue = this.#detailedSettings[step.id]?.[settingKey] ?? Object.keys(def.options)[0];
+                currentValue = this.#shadowSettings[settingKey] ?? Object.keys(def.options)[0];
               }
 
               choiceData.inlineSettingData = {
@@ -1130,6 +1103,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       totalSteps,
       progressPercent: Math.round((currentStepNum / totalSteps) * 100),
       isProfileStep: step.isProfileStep || false,
+      canReapplyProfile: step.isProfileStep && this.#simpleChoices[step.id] !== "custom",
       detailedMode: isDetailedMode,
       detailedSettings: detailedSettingsData,
       detailedSections: detailedSectionsData,
@@ -1148,7 +1122,10 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       profileDropdowns: profileDropdownsData,
       hasProfileDropdowns: profileDropdownsData.length > 0,
       hasInlineSettings: inlineSettingsData.length > 0,
+      // Hide the toggle button if always showing sections OR if there's no detailed content
       hideDetailedToggle: step.alwaysShowSections || (!step.expertSettings && !step.expertSettingsSections),
+      // Show the detailed wrapper if there's content to display
+      hasDetailedContent: (detailedSectionsData.length > 0 || detailedSettingsData.length > 0),
       isModulesStep: step.isModulesStep || false,
       modules: modulesData,
       cprWarnings: cprWarningsData,
@@ -1163,19 +1140,69 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   // ============================================
 
   #setupProfileDropdownHandlers(step) {
-    this.element.querySelector(".profile-dropdown")?.addEventListener("change", (event) => {
-      const value = event.currentTarget.value;
-      if (value === "custom") return;
+    this.element.querySelector(".profile-dropdown")?.addEventListener("change", async (event) => {
+      const dropdown = event.currentTarget;
+      const value = dropdown.value;
+      const previousValue = this.#simpleChoices[step.id];
+
+      // Selecting "custom" doesn't change any settings - just update the choice and re-render
+      if (value === "custom") {
+        this.#simpleChoices[step.id] = value;
+        this.render();
+        return;
+      }
+
+      // Note: We don't check for value === previousValue here because HTML select 'change' events
+      // only fire when the value actually changes. Re-selecting the same profile is handled by
+      // the .wizard-reapply-profile button instead.
+      if (step.isProfileStep && previousValue !== "custom") {
+        // Changing from one profile to another - warn about overwriting
+        const confirmed = await foundry.applications.api.DialogV2.confirm({
+          window: { title: game.i18n.localize("midi-qol-setup-wizard.ConfirmProfileChange.Title") },
+          content: game.i18n.localize("midi-qol-setup-wizard.ConfirmProfileChange.Content"),
+          yes: { label: game.i18n.localize("midi-qol-setup-wizard.ConfirmProfileChange.Yes") },
+          no: { label: game.i18n.localize("midi-qol-setup-wizard.ConfirmProfileChange.No") }
+        });
+
+        if (!confirmed) {
+          // Revert dropdown to previous value
+          dropdown.value = previousValue;
+          return;
+        }
+      }
+      // No warning needed when changing from "custom" to a profile
 
       this.#simpleChoices[step.id] = value;
 
       if (step.isProfileStep) {
         this.#applyProfileDefaults(value);
       } else if (step.getSettingsForChoice) {
-        this.#detailedSettings[step.id] = { ...step.getSettingsForChoice(value) };
+        // Apply preset settings to shadow
+        const presetSettings = step.getSettingsForChoice(value);
+        for (const [key, val] of Object.entries(presetSettings)) {
+          this.#shadowSettings[key] = val;
+        }
       }
 
       this.render();
+    });
+
+    // Reapply profile button handler
+    this.element.querySelector(".wizard-reapply-profile")?.addEventListener("click", async () => {
+      const currentProfile = this.#simpleChoices[step.id];
+      if (!currentProfile || currentProfile === "custom") return;
+
+      const confirmed = await foundry.applications.api.DialogV2.confirm({
+        window: { title: game.i18n.localize("midi-qol-setup-wizard.ConfirmReapplyProfile.Title") },
+        content: game.i18n.localize("midi-qol-setup-wizard.ConfirmReapplyProfile.Content"),
+        yes: { label: game.i18n.localize("midi-qol-setup-wizard.ConfirmReapplyProfile.Yes") },
+        no: { label: game.i18n.localize("midi-qol-setup-wizard.ConfirmReapplyProfile.No") }
+      });
+
+      if (confirmed) {
+        this.#applyProfileDefaults(currentProfile);
+        this.render();
+      }
     });
 
     this.element.querySelectorAll(".wizard-profile-dropdown").forEach(el => {
@@ -1199,22 +1226,15 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
               : dropdownDef.enabledSettings();
           }
 
-          this.#detailedSettings[step.id] = {
-            ...this.#detailedSettings[step.id],
-            ...dropdownSettings
-          };
+          // Apply dropdown settings to shadow (single source of truth)
+          for (const [key, val] of Object.entries(dropdownSettings)) {
+            this.#shadowSettings[key] = val;
+          }
 
-          if (dropdownDef.targetStep) {
-            this.#detailedSettings[dropdownDef.targetStep] = {
-              ...this.#detailedSettings[dropdownDef.targetStep],
-              ...dropdownSettings
-            };
-
-            // For multi-option dropdowns, also update the target step's simple choice
-            // so the radio button on Tab 7 stays in sync
-            if (dropdownDef.isMultiOption) {
-              this.#simpleChoices[dropdownDef.targetStep] = value;
-            }
+          // For multi-option dropdowns, update the target step's simple choice
+          // so the radio button on the target tab stays in sync
+          if (dropdownDef.isMultiOption && dropdownDef.targetStep) {
+            this.#simpleChoices[dropdownDef.targetStep] = value;
           }
         }
 
@@ -1250,37 +1270,19 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           }
 
           if (step.getSettingsForChoice) {
-            let newSettings = { ...step.getSettingsForChoice(value) };
+            // Apply preset settings to shadow
+            const presetSettings = step.getSettingsForChoice(value);
+            for (const [key, val] of Object.entries(presetSettings)) {
+              this.#shadowSettings[key] = val;
+            }
 
+            // Apply checkbox settings to shadow
             if (step.checkboxOptions && step.getSettingsForCheckbox) {
               for (const opt of step.checkboxOptions) {
                 const enabled = this.#checkboxOptions[step.id]?.[opt.id] ?? opt.defaultEnabled;
                 const checkboxSettings = step.getSettingsForCheckbox(opt.id, enabled);
-                newSettings = { ...newSettings, ...checkboxSettings };
-              }
-            }
-
-            // Merge with existing settings to preserve settings not returned by getSettingsForChoice
-            // (e.g., autoCheckSaves on Tab 6 which is controlled by inline setting, not radio buttons)
-            this.#detailedSettings[step.id] = {
-              ...this.#detailedSettings[step.id],
-              ...newSettings
-            };
-
-            // Bidirectional sync: update profile step's settings for any dropdown targeting this step
-            const profileStep = WIZARD_STEPS.find(s => s.isProfileStep);
-            if (profileStep?.profileDropdowns) {
-              for (const dropdown of profileStep.profileDropdowns) {
-                if (dropdown.targetStep === step.id) {
-                  // Sync the relevant settings to the profile step
-                  const settingsToSync = dropdown.isMultiOption
-                    ? dropdown.getSettingsForValue(value)
-                    : (step.getSettingsForChoice ? step.getSettingsForChoice(value) : {});
-
-                  this.#detailedSettings[profileStep.id] = {
-                    ...this.#detailedSettings[profileStep.id],
-                    ...settingsToSync
-                  };
+                for (const [key, val] of Object.entries(checkboxSettings)) {
+                  this.#shadowSettings[key] = val;
                 }
               }
             }
@@ -1298,23 +1300,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         const settingKey = event.currentTarget.dataset.setting;
         const value = event.currentTarget.value;
 
-        this.#detailedSettings[step.id] = {
-          ...this.#detailedSettings[step.id],
-          [settingKey]: value
-        };
-
-        // Also sync to profile step if there's a dropdown targeting this step
-        const profileStep = WIZARD_STEPS.find(s => s.isProfileStep);
-        if (profileStep?.profileDropdowns) {
-          for (const dropdown of profileStep.profileDropdowns) {
-            if (dropdown.targetStep === step.id) {
-              this.#detailedSettings[profileStep.id] = {
-                ...this.#detailedSettings[profileStep.id],
-                [settingKey]: value
-              };
-            }
-          }
-        }
+        // Update shadow directly
+        this.#shadowSettings[settingKey] = value;
 
         this.render();
       });
@@ -1337,12 +1324,12 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         this.#checkboxOptions[step.id][checkboxId] = enabled;
 
+        // Apply checkbox settings to shadow
         if (step.getSettingsForCheckbox) {
           const checkboxSettings = step.getSettingsForCheckbox(checkboxId, enabled);
-          this.#detailedSettings[step.id] = {
-            ...this.#detailedSettings[step.id],
-            ...checkboxSettings
-          };
+          for (const [key, val] of Object.entries(checkboxSettings)) {
+            this.#shadowSettings[key] = val;
+          }
         }
 
         // Check if settings now match a different preset and update selection
@@ -1381,23 +1368,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           value = event.currentTarget.value;
         }
 
-        if (!this.#detailedSettings[step.id]) {
-          this.#detailedSettings[step.id] = {};
-        }
-        this.#detailedSettings[step.id][settingKey] = value;
-
-        // Bidirectional sync
-        const profileStep = WIZARD_STEPS.find(s => s.isProfileStep);
-        if (profileStep?.profileDropdowns) {
-          for (const dropdown of profileStep.profileDropdowns) {
-            if (dropdown.targetStep === step.id) {
-              if (!this.#detailedSettings[profileStep.id]) {
-                this.#detailedSettings[profileStep.id] = {};
-              }
-              this.#detailedSettings[profileStep.id][settingKey] = value;
-            }
-          }
-        }
+        // Update shadow directly
+        this.#shadowSettings[settingKey] = value;
 
         // Enable optionalRulesEnabled if an optional rule is enabled
         if (def?.isOptionalRule && step.id === "rules") {
@@ -1405,7 +1377,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
             def.type === "number" ? value > 0 :
             !["none", "off", "nothing"].includes(value);
           if (isEnabled) {
-            this.#detailedSettings[step.id].optionalRulesEnabled = true;
+            this.#shadowSettings.optionalRulesEnabled = true;
           }
         }
 
@@ -1503,49 +1475,33 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #setupNavigationHandlers() {
     const modulesStepIndex = WIZARD_STEPS.findIndex(s => s.isModulesStep);
+    const totalSteps = WIZARD_STEPS.length;
 
-    this.element.querySelector(".wizard-prev")?.addEventListener("click", async () => {
-      // Block navigation if required modules aren't active
+    const navigate = async (direction) => {
       if (!this.#requiredModulesActive) return;
-
-      // Prompt for reload when leaving modules tab
       if (this.#currentStep === modulesStepIndex && this.#hasPendingModuleChanges()) {
-        const canContinue = await this.#promptModuleReload();
-        if (!canContinue) return;
+        if (!await this.#promptModuleReload()) return;
       }
-
-      // Loop back to last step if on first step, otherwise go to previous
-      if (this.#currentStep === 0) {
-        this.#currentStep = WIZARD_STEPS.length - 1;
-      } else {
-        this.#currentStep--;
-      }
+      this.#currentStep = (this.#currentStep + direction + totalSteps) % totalSteps;
       this.render();
-    });
+    };
 
-    this.element.querySelector(".wizard-next")?.addEventListener("click", async () => {
-      // Block navigation if required modules aren't active
-      if (!this.#requiredModulesActive) return;
-
-      // Prompt for reload when leaving modules tab
-      if (this.#currentStep === modulesStepIndex && this.#hasPendingModuleChanges()) {
-        const canContinue = await this.#promptModuleReload();
-        if (!canContinue) return;
-      }
-
-      // Loop back to first step if on last step, otherwise go to next
-      if (this.#currentStep === WIZARD_STEPS.length - 1) {
-        this.#currentStep = 0;
-      } else {
-        this.#currentStep++;
-      }
-      this.render();
-    });
-
-    this.element.querySelector(".wizard-detailed-toggle")?.addEventListener("click", () => {
+    this.element.querySelector(".wizard-prev")?.addEventListener("click", () => navigate(-1));
+    this.element.querySelector(".wizard-next")?.addEventListener("click", () => navigate(1));
+    this.element.querySelector(".wizard-detailed-toggle")?.addEventListener("click", (event) => {
       const step = WIZARD_STEPS[this.#currentStep];
       this.#detailedMode[step.id] = !this.#detailedMode[step.id];
-      this.render();
+
+      // Toggle the collapsed class instead of re-rendering
+      const wrapper = this.element.querySelector(".wizard-detailed-wrapper");
+      wrapper?.classList.toggle("collapsed", !this.#detailedMode[step.id]);
+
+      // Update the button text
+      const btn = event.currentTarget;
+      const textSpan = btn.querySelector(".toggle-text");
+      if (textSpan) {
+        textSpan.textContent = this.#detailedMode[step.id] ? btn.dataset.hideText : btn.dataset.showText;
+      }
     });
   }
 
@@ -1609,9 +1565,13 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       this._customizationsDialog.close();
     }
 
+    const stepIndex = WIZARD_STEPS.findIndex(s => s.id === step.id) + 1;
+    const stepTitle = game.i18n.localize(step.title);
+    const dialogTitle = `${stepIndex}/${WIZARD_STEPS.length} ${stepTitle} - ${game.i18n.localize("midi-qol-setup-wizard.CustomizationsDialogTitle")}`;
+
     this._customizationsDialog = new foundry.applications.api.DialogV2({
       window: {
-        title: game.i18n.localize("midi-qol-setup-wizard.CustomizationsDialogTitle"),
+        title: dialogTitle,
         icon: "fas fa-sliders"
       },
       content,
@@ -1639,14 +1599,21 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
             presetValue = Number(presetValue);
           }
 
-          // Revert the setting
-          this.#detailedSettings[step.id][key] = presetValue;
+          // Revert the setting in shadow
+          this.#shadowSettings[key] = presetValue;
+
+          // Remove the item from DOM
+          const itemElement = event.currentTarget.closest(".customization-item");
+          itemElement.remove();
+
+          // Close the dialog if no items remain
+          if (dialogElement.querySelectorAll(".customization-item").length === 0) {
+            this._customizationsDialog.close();
+            this._customizationsDialog = null;
+          }
 
           // Re-render the wizard to update the UI
           this.render();
-
-          // Refresh the dialog with updated customizations
-          this.#showCustomizationsDialog(step);
         });
       });
     });
@@ -1663,42 +1630,33 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     // Check if buttons already exist (to avoid duplicates on re-render)
     if (header.querySelector(".wizard-header-btn")) return;
 
-    // Find the close button to insert before it
     const closeButton = header.querySelector('button[data-action="close"]');
     if (!closeButton) return;
 
-    // Create Export button
-    const exportBtn = document.createElement("button");
-    exportBtn.type = "button";
-    exportBtn.className = "wizard-header-btn";
-    exportBtn.dataset.tooltip = game.i18n.localize("midi-qol-setup-wizard.ExportSettingsHint");
-    exportBtn.innerHTML = `<i class="fas fa-download"></i> ${game.i18n.localize("midi-qol-setup-wizard.ExportSettingsLabel")}`;
-    exportBtn.addEventListener("click", () => this._onExportSettings());
+    const createBtn = (icon, labelKey, hintKey, onClick, extraClass = "") => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `wizard-header-btn${extraClass ? ` ${extraClass}` : ""}`;
+      btn.dataset.tooltip = game.i18n.localize(hintKey);
+      btn.innerHTML = `<i class="fas fa-${icon}"></i> ${game.i18n.localize(labelKey)}`;
+      btn.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onClick();
+      });
+      return btn;
+    };
 
-    // Create Load button
-    const loadBtn = document.createElement("button");
-    loadBtn.type = "button";
-    loadBtn.className = "wizard-header-btn";
-    loadBtn.dataset.tooltip = game.i18n.localize("midi-qol-setup-wizard.LoadSettingsHint");
-    loadBtn.innerHTML = `<i class="fas fa-upload"></i> ${game.i18n.localize("midi-qol-setup-wizard.LoadSettingsLabel")}`;
-    loadBtn.addEventListener("click", () => this._onLoadSettings());
-
-    // Create Apply Settings button (green)
-    const applyBtn = document.createElement("button");
-    applyBtn.type = "button";
-    applyBtn.className = "wizard-header-btn wizard-apply-btn";
-    applyBtn.dataset.tooltip = game.i18n.localize("midi-qol-setup-wizard.ApplySettingsHint");
-    applyBtn.innerHTML = `<i class="fas fa-check"></i> ${game.i18n.localize("midi-qol-setup-wizard.Finish")}`;
-    applyBtn.addEventListener("click", async () => {
+    const exportBtn = createBtn("download", "midi-qol-setup-wizard.ExportSettingsLabel", "midi-qol-setup-wizard.ExportSettingsHint", () => this._onExportSettings());
+    const loadBtn = createBtn("upload", "midi-qol-setup-wizard.LoadSettingsLabel", "midi-qol-setup-wizard.LoadSettingsHint", () => this._onLoadSettings());
+    const applyBtn = createBtn("check", "midi-qol-setup-wizard.Finish", "midi-qol-setup-wizard.ApplySettingsHint", async () => {
       await this.#applySettings();
       await game.settings.set(MODULE_ID, "hasRunWizard", true);
-      // Mark as saved and update initial state to prevent "unsaved changes" prompt
       this.#settingsSaved = true;
       this.#saveInitialState();
       ui.notifications.info(game.i18n.localize("midi-qol-setup-wizard.SettingsApplied"));
-    });
+    }, "wizard-apply-btn");
 
-    // Insert before close button
     closeButton.before(exportBtn, loadBtn, applyBtn);
   }
 
@@ -1751,25 +1709,20 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const midiTopLevelSettings = {};
 
     console.log("midi-qol-setup-wizard: Applying settings...");
-    console.log("midi-qol-setup-wizard: #detailedSettings =", JSON.parse(JSON.stringify(this.#detailedSettings)));
+    console.log("midi-qol-setup-wizard: #shadowSettings =", JSON.parse(JSON.stringify(this.#shadowSettings)));
 
-    for (const step of WIZARD_STEPS) {
-      const stepSettings = this.#detailedSettings[step.id];
-      if (stepSettings) {
-        console.log(`midi-qol-setup-wizard: Step ${step.id} settings:`, stepSettings);
-        for (const [key, value] of Object.entries(stepSettings)) {
-          const def = SETTING_DEFINITIONS[key];
-          if (def?.isDnd5eSetting) {
-            const settingKey = key.replace("dnd5e.", "");
-            dnd5eSettings[settingKey] = value;
-          } else if (def?.isOptionalRule) {
-            optionalRulesSettings[key] = value;
-          } else if (def?.isMidiTopLevel) {
-            midiTopLevelSettings[key] = value;
-          } else {
-            settingsToApply[key] = value;
-          }
-        }
+    // Iterate over the flat shadow settings
+    for (const [key, value] of Object.entries(this.#shadowSettings)) {
+      const def = SETTING_DEFINITIONS[key];
+      if (def?.isDnd5eSetting) {
+        const settingKey = key.replace("dnd5e.", "");
+        dnd5eSettings[settingKey] = value;
+      } else if (def?.isOptionalRule) {
+        optionalRulesSettings[key] = value;
+      } else if (def?.isMidiTopLevel) {
+        midiTopLevelSettings[key] = value;
+      } else {
+        settingsToApply[key] = value;
       }
     }
 
@@ -1840,6 +1793,17 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       }
     }
+
+    // Save wizard state (profile and step choices) for restoration
+    const wizardState = {
+      simpleChoices: this.#simpleChoices,
+      secondaryChoices: this.#secondaryChoices,
+      checkboxOptions: this.#checkboxOptions,
+      lastStep: this.#currentStep
+    };
+    await game.settings.set(MODULE_ID, "wizardState", wizardState);
+    console.log("midi-qol-setup-wizard: Wizard state saved:", wizardState);
+
     console.log("midi-qol-setup-wizard: All settings applied!");
   }
 
@@ -1882,6 +1846,15 @@ Hooks.once("init", async () => {
     default: false
   });
 
+  game.settings.register(MODULE_ID, "wizardState", {
+    name: "Wizard State",
+    hint: "Stores the wizard's profile and step choices for restoration",
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {}
+  });
+
   game.settings.registerMenu(MODULE_ID, "launchWizard", {
     name: "midi-qol-setup-wizard.LaunchWizard.Name",
     label: "midi-qol-setup-wizard.LaunchWizard.Label",
@@ -1890,6 +1863,42 @@ Hooks.once("init", async () => {
     type: MidiSetupWizard,
     restricted: true
   });
+
+  // Reset wizard to first-load state
+  class ResetWizardState extends FormApplication {
+    async render() {
+      const confirmed = await foundry.applications.api.DialogV2.confirm({
+        window: { title: game.i18n.localize("midi-qol-setup-wizard.ResetWizard.Title") },
+        content: `<p>${game.i18n.localize("midi-qol-setup-wizard.ResetWizard.Content")}</p>`,
+        yes: { label: game.i18n.localize("midi-qol-setup-wizard.ResetWizard.Confirm") },
+        no: { label: game.i18n.localize("Cancel") }
+      });
+
+      if (confirmed) {
+        // Reset hasRunWizard flag
+        await game.settings.set(MODULE_ID, "hasRunWizard", false);
+        // Clear wizard state
+        await game.settings.set(MODULE_ID, "wizardState", {});
+        // Reset midi-qol settings to defaults if available
+        if (typeof MidiQOL?.resetConfigSettingsToDefaults === "function") {
+          await MidiQOL.resetConfigSettingsToDefaults();
+        }
+        ui.notifications.info(game.i18n.localize("midi-qol-setup-wizard.ResetWizard.Success"));
+      }
+    }
+  }
+
+  game.settings.registerMenu(MODULE_ID, "resetWizard", {
+    name: "midi-qol-setup-wizard.ResetWizard.Name",
+    label: "midi-qol-setup-wizard.ResetWizard.Label",
+    hint: "midi-qol-setup-wizard.ResetWizard.Hint",
+    icon: "fas fa-undo",
+    type: ResetWizardState,
+    restricted: true
+  });
+
+  // Register the tour
+  await registerTour(MidiSetupWizard);
 });
 
 Hooks.once("ready", async () => {
@@ -1897,7 +1906,14 @@ Hooks.once("ready", async () => {
 
   const hasRun = game.settings.get(MODULE_ID, "hasRunWizard");
   if (!hasRun) {
-    new MidiSetupWizard().render(true);
+    // On first load, start the tour which will open the wizard
+    const tour = game.tours.get("midi-qol-setup-wizard.wizard-tour");
+    if (tour) {
+      tour.start();
+    } else {
+      // Fallback if tour isn't available
+      new MidiSetupWizard().render(true);
+    }
   }
 });
 

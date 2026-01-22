@@ -18,10 +18,12 @@ export const MODULE_DEFINITIONS = {
     { id: "hide-npc-names", name: "Hide NPC Names", description: "midi-qol-setup-wizard.Modules.hide-npc-names", minVersion: "0.0", recommended: true },
     { id: "dice-so-nice", name: "Dice So Nice!", description: "midi-qol-setup-wizard.Modules.dice-so-nice", minVersion: "4.1.1" },
     { id: "autoanimations", name: "Automated Animations", description: "midi-qol-setup-wizard.Modules.autoanimations", minVersion: "3.2.991" },
+    { id: "automated-conditions-5e", name: "Automated Conditions 5e", description: "midi-qol-setup-wizard.Modules.automated-conditions-5e", minVersion: "0.0" },
     { id: "tidy5e-sheet", name: "Tidy 5e Sheet", description: "midi-qol-setup-wizard.Modules.tidy5e-sheet", minVersion: "10.0.0" }
   ],
   automationLibraries: [
     { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "1.3.0" },
+    { id: "ddb-importer", name: "D&D Beyond Importer", description: "midi-qol-setup-wizard.Modules.ddb-importer", minVersion: "0.0" },
     { id: "gambits-premades", name: "Gambit's Premades", description: "midi-qol-setup-wizard.Modules.gambits-premades", minVersion: "2.0.1" },
     { id: "midi-item-showcase-community", name: "Midi Item Showcase", description: "midi-qol-setup-wizard.Modules.midi-item-showcase-community", minVersion: "1.5" },
     { id: "dfreds-convenient-effects", name: "DFreds Convenient Effects", description: "midi-qol-setup-wizard.Modules.dfreds-convenient-effects", minVersion: "5.0.4" }
@@ -55,7 +57,7 @@ export const AUTOMATION_PROFILES = {
     defaults: {
       targeting: "auto",
       checkHits: "standard",
-      saves: "auto",
+      saves: "player",
       damage: "auto",
       concentration: "full",
       display: "full",

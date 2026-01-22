@@ -8,11 +8,19 @@ const COVER_MODULE_IDS = ["simplecover5e", "levelsautocover", "tokencover", "sim
 // ============================================================================
 
 /**
- * Profile step presets (Step 2)
+ * Profile presets for the automation level dropdown (Tab 2)
  * Note: These get run through applyCPRCompatibility() after retrieval
+ *
+ * Settings controlled by profile dropdowns with targetStep are NOT included here
+ * because they are delegated to the downstream steps via AUTOMATION_PROFILES.defaults:
+ * - autoTarget, rangeTarget, checkRange → targeting step (via TARGETING_PRESETS)
+ * - autoCheckHit → checkHits step
+ * - autoCheckSaves → saves step
+ * - autoApplyDamage, addChatDamageButtons → damage step (via DAMAGE_PRESETS)
  */
 const PROFILE_PRESETS = {
   full: {
+    // Auto roll settings (controlled by autoRollAttacksDamage dropdown - no targetStep)
     autoRollAttack: true,
     autoFastForward: "all",
     autoFastForwardAbilityRolls: true,
@@ -22,16 +30,11 @@ const PROFILE_PRESETS = {
     gmAutoFastForwardAttack: true,
     gmAutoDamage: "onHit",
     gmAutoFastForwardDamage: true,
-    autoCheckHit: "all",
-    autoTarget: "wallsBlockIgnoreDefeated",
-    rangeTarget: "alwaysIgnoreDefeated",
-    checkRange: "longfail",
-    nearbyFoe: 5,
-    autoCheckSaves: "allShow",
-    autoApplyDamage: "yesCard",
+    // Effects settings (controlled by applyEffects dropdown - no targetStep)
     autoItemEffects: "applyRemove",
     autoCEEffects: "itempri",
-    addChatDamageButtons: "gm",
+    // Other profile-level settings
+    nearbyFoe: 5,
     attackPerTarget: false,
     autoRemoveSummonedCreature: true,
     autoUndoTransformations: true,
@@ -40,6 +43,7 @@ const PROFILE_PRESETS = {
     recordAOO: "all"
   },
   semi: {
+    // Auto roll settings (controlled by autoRollAttacksDamage dropdown - no targetStep)
     autoRollAttack: true,
     autoFastForward: "attack",
     autoFastForwardAbilityRolls: false,
@@ -49,22 +53,18 @@ const PROFILE_PRESETS = {
     gmAutoFastForwardAttack: true,
     gmAutoDamage: "onHit",
     gmAutoFastForwardDamage: true,
-    autoCheckHit: "all",
-    autoTarget: "none",
-    rangeTarget: "none",
-    checkRange: "none",
-    nearbyFoe: 5,
-    autoCheckSaves: "allShow",
-    autoApplyDamage: "yesCardNPC",
+    // Effects settings (controlled by applyEffects dropdown - no targetStep)
     autoItemEffects: "applyRemove",
     autoCEEffects: "none",
-    addChatDamageButtons: "gm",
+    // Other profile-level settings
+    nearbyFoe: 5,
     attackPerTarget: false,
     enforceBonusActions: "displayOnly",
     enforceReactions: "displayOnly",
     recordAOO: "all"
   },
   minimal: {
+    // Auto roll settings (controlled by autoRollAttacksDamage dropdown - no targetStep)
     autoRollAttack: false,
     autoFastForward: "off",
     autoFastForwardAbilityRolls: false,
@@ -74,16 +74,11 @@ const PROFILE_PRESETS = {
     gmAutoFastForwardAttack: false,
     gmAutoDamage: "none",
     gmAutoFastForwardDamage: false,
-    autoCheckHit: "none",
-    autoTarget: "none",
-    rangeTarget: "none",
-    checkRange: "none",
-    nearbyFoe: 0,
-    autoCheckSaves: "none",
-    autoApplyDamage: "no",
+    // Effects settings (controlled by applyEffects dropdown - no targetStep)
     autoItemEffects: "off",
     autoCEEffects: "none",
-    addChatDamageButtons: "gm",
+    // Other profile-level settings
+    nearbyFoe: 0,
     attackPerTarget: false,
     enforceBonusActions: "none",
     enforceReactions: "none",
@@ -94,52 +89,11 @@ const PROFILE_PRESETS = {
 /**
  * Display step presets (Step 3)
  */
+const DISPLAY_BASE = { addChatDamageButtons: "gm", criticalDamage: "default", criticalDamageGM: "default" };
 const DISPLAY_PRESETS = {
-  full: {
-    hideRollDetails: "none",
-    "dnd5e.attackRollVisibility": "all",
-    mergeCardCondensed: false,
-    ghostRolls: false,
-    highlightSuccess: true,
-    coloredBorders: "borderNamesText",
-    playerDamageCard: "npcplayerbuttons",
-    addChatDamageButtons: "gm",
-    displayBonusRolls: true,
-    rollAlternate: "adv",
-    criticalDamage: "default",
-    criticalDamageGM: "default",
-    highLightCriticalAttackOnly: false
-  },
-  limited: {
-    hideRollDetails: "hitDamage",
-    "dnd5e.attackRollVisibility": "hideAC",
-    mergeCardCondensed: false,
-    ghostRolls: true,
-    highlightSuccess: true,
-    coloredBorders: "none",
-    playerDamageCard: "none",
-    addChatDamageButtons: "gm",
-    displayBonusRolls: false,
-    rollAlternate: "formulaadv",
-    criticalDamage: "default",
-    criticalDamageGM: "default",
-    highLightCriticalAttackOnly: true
-  },
-  minimal: {
-    hideRollDetails: "all",
-    "dnd5e.attackRollVisibility": "none",
-    mergeCardCondensed: true,
-    ghostRolls: true,
-    highlightSuccess: false,
-    coloredBorders: "none",
-    playerDamageCard: "none",
-    addChatDamageButtons: "gm",
-    displayBonusRolls: false,
-    rollAlternate: "formulaadv",
-    criticalDamage: "default",
-    criticalDamageGM: "default",
-    highLightCriticalAttackOnly: true
-  }
+  full: { ...DISPLAY_BASE, hideRollDetails: "none", "dnd5e.attackRollVisibility": "all", mergeCardCondensed: false, ghostRolls: false, highlightSuccess: true, coloredBorders: "borderNamesText", displayBonusRolls: true, rollAlternate: "adv", highLightCriticalAttackOnly: false },
+  limited: { ...DISPLAY_BASE, hideRollDetails: "hitDamage", "dnd5e.attackRollVisibility": "hideAC", mergeCardCondensed: false, ghostRolls: true, highlightSuccess: true, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true },
+  minimal: { ...DISPLAY_BASE, hideRollDetails: "all", "dnd5e.attackRollVisibility": "none", mergeCardCondensed: true, ghostRolls: true, highlightSuccess: false, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true }
 };
 
 /**
@@ -213,62 +167,22 @@ const TARGET_CONFIRMATION_PRESETS = {
 /**
  * Saves step presets (Step 6)
  */
+const SAVES_BASE = { rollNPCSaves: "auto", rollNPCLinkedSaves: "auto", displaySaveAdvantage: true };
 const SAVES_PRESETS = {
-  auto: {
-    playerRollSaves: "auto",
-    rollNPCSaves: "auto",
-    rollNPCLinkedSaves: "auto",
-    "dnd5e.challengeVisibility": "all",
-    displaySaveAdvantage: true
-  },
-  gm: {
-    playerRollSaves: "none",
-    rollNPCSaves: "auto",
-    rollNPCLinkedSaves: "auto",
-    "dnd5e.challengeVisibility": "none",
-    displaySaveAdvantage: true
-  },
-  player: {
-    playerRollSaves: "noneDialogPrivate",
-    rollNPCSaves: "auto",
-    rollNPCLinkedSaves: "auto",
-    "dnd5e.challengeVisibility": "all",
-    displaySaveAdvantage: true
-  }
+  auto: { ...SAVES_BASE, playerRollSaves: "auto", "dnd5e.challengeVisibility": "all" },
+  gm: { ...SAVES_BASE, playerRollSaves: "none", "dnd5e.challengeVisibility": "none" },
+  player: { ...SAVES_BASE, playerRollSaves: "noneDialogPrivate", "dnd5e.challengeVisibility": "all" }
 };
 
 /**
  * Damage step presets (Step 7)
  */
+const DAMAGE_BASE = { playerCardDamageDifferent: false, addChatDamageButtons: "gm" };
 const DAMAGE_PRESETS = {
-  auto: {
-    autoApplyDamage: "yesCard",
-    playerDamageCard: "playerresults",
-    playerCardDamageDifferent: false,
-    addChatDamageButtons: "gm",
-    damageImmunities: "immunityPhysical"
-  },
-  autoNPC: {
-    autoApplyDamage: "yesCardNPC",
-    playerDamageCard: "playerresults",
-    playerCardDamageDifferent: false,
-    addChatDamageButtons: "gm",
-    damageImmunities: "immunityPhysical"
-  },
-  card: {
-    autoApplyDamage: "noCard",
-    playerDamageCard: "none",
-    playerCardDamageDifferent: false,
-    addChatDamageButtons: "gm",
-    damageImmunities: "immunityPhysical"
-  },
-  no: {
-    autoApplyDamage: "none",
-    playerDamageCard: "none",
-    playerCardDamageDifferent: false,
-    addChatDamageButtons: "gm",
-    damageImmunities: "none"
-  }
+  auto: { ...DAMAGE_BASE, autoApplyDamage: "yesCard", playerDamageCard: "playerresults", damageImmunities: "immunityPhysical" },
+  autoNPC: { ...DAMAGE_BASE, autoApplyDamage: "yesCardNPC", playerDamageCard: "playerresults", damageImmunities: "immunityPhysical" },
+  card: { ...DAMAGE_BASE, autoApplyDamage: "noCard", playerDamageCard: "none", damageImmunities: "immunityPhysical" },
+  no: { ...DAMAGE_BASE, autoApplyDamage: "none", playerDamageCard: "none", damageImmunities: "none" }
 };
 
 /**
@@ -594,7 +508,7 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageRolls",
-        settings: ["playerDamageCard", "addChatDamageButtons", "displayBonusRolls"]
+        settings: ["addChatDamageButtons", "displayBonusRolls"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.CriticalDamage",

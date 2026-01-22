@@ -122,7 +122,7 @@ export const SETTING_DEFINITIONS = {
     label: "midi-qol.rollNPCLinkedSaves.Name",
     options: keysToOptions("midi-qol.rollNPCSavesOptions", ["none", "auto", "autoDialog", "mtb", "ftb", "rer"])
   },
-  playerSaveTimeout: { type: "number", label: "midi-qol.PlayerSaveTimeout.Name" },
+  playerSaveTimeout: { type: "number", label: "midi-qol.PlayerSaveTimeout.Name", default: 30 },
 
   // ============================================
   // Roll Display

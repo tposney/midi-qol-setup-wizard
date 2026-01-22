@@ -50,8 +50,10 @@
   {{!-- ============================================== --}}
   {{!-- DETAILED/EXPERT SETTINGS                      --}}
   {{!-- ============================================== --}}
-  {{#if detailedMode}}
+  {{#if hasDetailedContent}}
+  <div class="wizard-detailed-wrapper{{#unless detailedMode}} collapsed{{/unless}}">
   {{> "midi-qol-setup-wizard.wizard-detailed"}}
+  </div>
   {{/if}}
 
   {{!-- ============================================== --}}

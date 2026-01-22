@@ -13,6 +13,15 @@
   "midi-qol-setup-wizard.UnsavedChanges.Content": "You have unsaved changes. Would you like to save them before closing?",
   "midi-qol-setup-wizard.UnsavedChanges.Keep": "Save Changes",
   "midi-qol-setup-wizard.UnsavedChanges.Discard": "Discard Changes",
+  "midi-qol-setup-wizard.ConfirmProfileChange.Title": "Change Automation Profile",
+  "midi-qol-setup-wizard.ConfirmProfileChange.Content": "Changing the automation profile will reset all settings to the new profile's defaults. This will overwrite any customizations you have made. Continue?",
+  "midi-qol-setup-wizard.ConfirmProfileChange.Yes": "Reset to Profile",
+  "midi-qol-setup-wizard.ConfirmProfileChange.No": "Cancel",
+  "midi-qol-setup-wizard.ConfirmReapplyProfile.Title": "Reapply Profile Settings",
+  "midi-qol-setup-wizard.ConfirmReapplyProfile.Content": "This profile is already selected. Selecting it again will reset all settings to this profile's defaults, overwriting any customizations. Continue?",
+  "midi-qol-setup-wizard.ConfirmReapplyProfile.Yes": "Reapply Profile",
+  "midi-qol-setup-wizard.ConfirmReapplyProfile.No": "Cancel",
+  "midi-qol-setup-wizard.ReapplyProfile.Hint": "Reset all settings to this profile's defaults",
   "midi-qol-setup-wizard.ExportSettingsLabel": "Export Settings",
   "midi-qol-setup-wizard.ExportSettingsHint": "Export current midi-qol settings to a troubleshooter JSON file",
   "midi-qol-setup-wizard.ExportSettingsSuccess": "Settings exported successfully",
@@ -149,7 +158,9 @@
   "midi-qol-setup-wizard.Modules.hide-npc-names": "Hides NPC names from players until revealed",
   "midi-qol-setup-wizard.Modules.tidy5e-sheet": "Enhanced character and NPC sheets with better organization",
   "midi-qol-setup-wizard.Modules.chatlog-prune": "Automatically prunes old messages from the chat log to improve performance",
+  "midi-qol-setup-wizard.Modules.automated-conditions-5e": "Automates condition effects like advantage, disadvantage, and damage bonuses based on active effects",
   "midi-qol-setup-wizard.Modules.chris-premades": "Extensive automation for spells, class features, and items",
+  "midi-qol-setup-wizard.Modules.ddb-importer": "Import and sync characters, monsters, and items from D&D Beyond with automation support",
   "midi-qol-setup-wizard.Modules.gambits-premades": "Additional automation for spells and features",
   "midi-qol-setup-wizard.Modules.midi-item-showcase-community": "Community-contributed automated items",
   "midi-qol-setup-wizard.Modules.monks-tokenbar": "Token bar interface for saving throws and contests",
@@ -273,5 +284,56 @@
     "all": "Show DC to All",
     "player": "Show DC for Player Casters Only",
     "none": "Hide DC from Players"
-  }
+  },
+
+  "midi-qol-setup-wizard.Tour.Title": "Midi QOL Setup Wizard Tour",
+  "midi-qol-setup-wizard.Tour.Description": "Learn how to use the midi-qol setup wizard to configure your automation settings.",
+
+  "midi-qol-setup-wizard.Tour.Welcome.Title": "Welcome to the Setup Wizard",
+  "midi-qol-setup-wizard.Tour.Welcome.Content": "This tour will show you how to use the midi-qol setup wizard to configure your automation settings. Click Next to continue.",
+
+  "midi-qol-setup-wizard.Tour.WizardWindow.Title": "The Wizard Window",
+  "midi-qol-setup-wizard.Tour.WizardWindow.Content": "This is the setup wizard window. It guides you through configuring midi-qol step by step. You can complete just the Automation Profile step to get started quickly, or go through all steps for full customization.",
+
+  "midi-qol-setup-wizard.Tour.Navigation.Title": "Navigation & Progress",
+  "midi-qol-setup-wizard.Tour.Navigation.Content": "Use the Previous and Next buttons to move between the wizard's 9 steps. The progress bar shows which step you're on. You can go back and forth freely - your changes are preserved until you apply them.",
+
+  "midi-qol-setup-wizard.Tour.ModulesStep.Title": "Module Management",
+  "midi-qol-setup-wizard.Tour.ModulesStep.Content": "The first step shows recommended modules for midi-qol. Required modules must be installed and active. Optional modules add features like cover calculation or alternative saving throw interfaces. You can enable or disable modules here.",
+
+  "midi-qol-setup-wizard.Tour.ProfileStep.Title": "Automation Level",
+  "midi-qol-setup-wizard.Tour.ProfileStep.Content": "This dropdown is the heart of the wizard. Select your overall automation level - from fully manual rolls to complete automation. This single choice configures dozens of settings at once.",
+
+  "midi-qol-setup-wizard.Tour.ProfileDropdowns.Title": "Feature Dropdowns",
+  "midi-qol-setup-wizard.Tour.ProfileDropdowns.Content": "Below the automation level are additional dropdowns for specific features like target selection, saving throw handling, and damage application. Each dropdown offers presets that configure multiple related settings together.",
+
+  "midi-qol-setup-wizard.Tour.DetailedButton.Title": "Detailed Settings Button",
+  "midi-qol-setup-wizard.Tour.DetailedButton.Content": "Click 'Detailed Settings' to reveal all individual settings for the current step. This lets you fine-tune beyond what the presets offer.",
+
+  "midi-qol-setup-wizard.Tour.DetailedSettings.Title": "Detailed Settings Panel",
+  "midi-qol-setup-wizard.Tour.DetailedSettings.Content": "Here are all the individual settings. Changes here override the preset selection.",
+
+  "midi-qol-setup-wizard.Tour.CustomizationsDemo.Title": "Show Customizations",
+  "midi-qol-setup-wizard.Tour.CustomizationsDemo.Content": "When your detailed settings differ from the selected preset, this 'Show Customizations' button appears. Click it to see exactly which settings you've changed and optionally revert individual changes back to the preset values.",
+
+  "midi-qol-setup-wizard.Tour.RadioPresets.Title": "Radio Button Presets",
+  "midi-qol-setup-wizard.Tour.RadioPresets.Content": "Most wizard steps use radio button presets like this. Each preset configures multiple related settings at once. Select the option that best matches your playstyle, or use Detailed Settings to customize further.",
+
+  "midi-qol-setup-wizard.Tour.HeaderButtons.Title": "Header Controls",
+  "midi-qol-setup-wizard.Tour.HeaderButtons.Content": "The header has several controls: Export (save settings to file), Load (import from file), and Apply (save your settings to midi-qol). Settings are not saved until you click Apply!",
+
+  "midi-qol-setup-wizard.Tour.Finish.Title": "You're Ready!",
+  "midi-qol-setup-wizard.Tour.Finish.Content": "That's all you need to know! Go through each step, make your selections, and click Apply when done. You can reopen this wizard anytime from midi-qol's module settings. You can also find this tour in the Tours Management panel.",
+
+  "midi-qol-setup-wizard.LaunchTour.Name": "Setup Wizard Tour",
+  "midi-qol-setup-wizard.LaunchTour.Label": "Start Tour",
+  "midi-qol-setup-wizard.LaunchTour.Hint": "Start a guided tour of the Setup Wizard. Opens the wizard and walks through its features.",
+
+  "midi-qol-setup-wizard.ResetWizard.Name": "Reset to First Load",
+  "midi-qol-setup-wizard.ResetWizard.Label": "Reset Wizard",
+  "midi-qol-setup-wizard.ResetWizard.Hint": "Reset the wizard to its first-load state and reset all midi-qol settings to defaults.",
+  "midi-qol-setup-wizard.ResetWizard.Title": "Reset Wizard and Settings",
+  "midi-qol-setup-wizard.ResetWizard.Content": "This will reset the wizard to its first-load state and reset all midi-qol settings to their default values. Are you sure you want to continue?",
+  "midi-qol-setup-wizard.ResetWizard.Confirm": "Reset",
+  "midi-qol-setup-wizard.ResetWizard.Success": "Wizard and settings have been reset to defaults."
 }

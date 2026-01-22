@@ -1,0 +1,90 @@
+{
+  "title": "midi-qol-setup-wizard.Tour.Title",
+  "description": "midi-qol-setup-wizard.Tour.Description",
+  "canBeResumed": false,
+  "display": true,
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "midi-qol-setup-wizard.Tour.Welcome.Title",
+      "content": "midi-qol-setup-wizard.Tour.Welcome.Content"
+    },
+    {
+      "id": "wizard-window",
+      "title": "midi-qol-setup-wizard.Tour.WizardWindow.Title",
+      "content": "midi-qol-setup-wizard.Tour.WizardWindow.Content",
+      "selector": "#midi-qol-setup-wizard",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "navigation",
+      "title": "midi-qol-setup-wizard.Tour.Navigation.Title",
+      "content": "midi-qol-setup-wizard.Tour.Navigation.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-header",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "modules-step",
+      "title": "midi-qol-setup-wizard.Tour.ModulesStep.Title",
+      "content": "midi-qol-setup-wizard.Tour.ModulesStep.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-container",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "profile-step",
+      "title": "midi-qol-setup-wizard.Tour.ProfileStep.Title",
+      "content": "midi-qol-setup-wizard.Tour.ProfileStep.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-dropdown-section",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "profile-dropdowns",
+      "title": "midi-qol-setup-wizard.Tour.ProfileDropdowns.Title",
+      "content": "midi-qol-setup-wizard.Tour.ProfileDropdowns.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-profile-dropdowns",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "detailed-button",
+      "title": "midi-qol-setup-wizard.Tour.DetailedButton.Title",
+      "content": "midi-qol-setup-wizard.Tour.DetailedButton.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-footer",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "detailed-settings",
+      "title": "midi-qol-setup-wizard.Tour.DetailedSettings.Title",
+      "content": "midi-qol-setup-wizard.Tour.DetailedSettings.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-detailed",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "customizations-demo",
+      "title": "midi-qol-setup-wizard.Tour.CustomizationsDemo.Title",
+      "content": "midi-qol-setup-wizard.Tour.CustomizationsDemo.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-customizations-indicator",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "radio-presets",
+      "title": "midi-qol-setup-wizard.Tour.RadioPresets.Title",
+      "content": "midi-qol-setup-wizard.Tour.RadioPresets.Content",
+      "selector": "#midi-qol-setup-wizard .wizard-container",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "header-buttons",
+      "title": "midi-qol-setup-wizard.Tour.HeaderButtons.Title",
+      "content": "midi-qol-setup-wizard.Tour.HeaderButtons.Content",
+      "selector": "#midi-qol-setup-wizard .window-header",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "finish",
+      "title": "midi-qol-setup-wizard.Tour.Finish.Title",
+      "content": "midi-qol-setup-wizard.Tour.Finish.Content",
+      "selector": "#midi-qol-setup-wizard",
+      "tooltipDirection": "RIGHT"
+    }
+  ]
+}
