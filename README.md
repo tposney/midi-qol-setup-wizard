@@ -1,5 +1,14 @@
 # Midi QOL Setup Wizard
 
+![](https://img.shields.io/badge/Foundry-v13-informational)
+![](https://img.shields.io/badge/Dnd5e-v5.2.4+-informational)
+![Forge Installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fmidi-qol-setup-wizard&colorB=4aa94a)
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/tposney)
+
+### Join our Discord community
+<a href="https://discord.gg/Xd4NEvw5d7"><img src="https://img.shields.io/discord/915186263609454632?logo=discord" alt="chat on Discord"></a>
+
 A step-by-step configuration wizard for [midi-qol](https://gitlab.com/tposney/midi-qol), guiding users through many of the settings available in midi-qol with presets.
 
 ## Requirements
