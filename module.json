@@ -2,7 +2,7 @@
   "id": "midi-qol-setup-wizard",
   "title": "Midi QOL Setup Wizard",
   "description": "A step-by-step wizard to guide users through midi-qol configuration",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
