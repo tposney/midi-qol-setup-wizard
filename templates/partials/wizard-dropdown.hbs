@@ -1,6 +1,6 @@
 {{!--
   Dropdown-based step content (like Profile step)
-  Uses Foundry's selectOptions helper for cleaner option rendering
+  Uses midi-qol's midiSelectOptions helper for option rendering with hint tooltips
 
   Expected context:
   - dropdownOptions: {options: {value: localizationKey}, currentValue: string}
@@ -14,7 +14,7 @@
   <div class="wizard-dropdown-row">
     <label class="wizard-dropdown-label">{{localize "midi-qol-setup-wizard.AutomationLevel"}}</label>
     <select class="wizard-dropdown-select profile-dropdown">
-      {{selectOptions dropdownOptions.options selected=dropdownOptions.currentValue localize=true}}
+      {{midiSelectOptions dropdownOptions.options selected=dropdownOptions.currentValue localize=true}}
     </select>
     {{#if canReapplyProfile}}
     <button type="button" class="wizard-reapply-profile" data-tooltip="{{localize 'midi-qol-setup-wizard.ReapplyProfile.Hint'}}">
@@ -43,7 +43,7 @@
       {{#if description}}<span class="profile-dropdown-description">{{description}}</span>{{/if}}
     </div>
     <select class="wizard-profile-dropdown" data-dropdown="{{id}}">
-      {{selectOptions options selected=currentValue localize=true}}
+      {{midiSelectOptions options selected=currentValue localize=true}}
     </select>
   </div>
   {{/each}}

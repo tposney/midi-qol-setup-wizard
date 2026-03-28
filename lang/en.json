@@ -1,8 +1,8 @@
 {
   "midi-qol-setup-wizard.Title": "Midi QOL Setup Wizard",
   "midi-qol-setup-wizard.Step": "Step",
-  "midi-qol-setup-wizard.Previous": "Previous",
-  "midi-qol-setup-wizard.Next": "Next",
+  "midi-qol-setup-wizard.ReturnToStep": "Return to Step {step}",
+  "midi-qol-setup-wizard.AdvanceToStep": "Advance to Step {step}",
   "midi-qol-setup-wizard.Finish": "Apply Settings",
   "midi-qol-setup-wizard.ShowDetailed": "Detailed Settings",
   "midi-qol-setup-wizard.HideDetailed": "Hide Detailed",
@@ -35,6 +35,11 @@
   "midi-qol-setup-wizard.LoadSettingsError": "Failed to load settings",
   "midi-qol-setup-wizard.LoadSettingsParseError": "Failed to parse settings file - invalid JSON format",
   "midi-qol-setup-wizard.ApplySettingsHint": "Apply the current wizard settings to midi-qol",
+  "midi-qol-setup-wizard.ConfirmApply.Title": "Confirm Settings Changes",
+  "midi-qol-setup-wizard.ConfirmApply.Content": "The following settings will be changed:",
+  "midi-qol-setup-wizard.ConfirmApply.NoChanges": "No settings changes to apply.",
+  "midi-qol-setup-wizard.ConfirmApply.Apply": "Apply Changes",
+  "midi-qol-setup-wizard.ConfirmApply.Cancel": "Cancel",
   "midi-qol-setup-wizard.PlayerCardDamageDifferent": "Only Display if applied !== rolled",
   "midi-qol-setup-wizard.LaunchWizard.Name": "Setup Wizard",
   "midi-qol-setup-wizard.LaunchWizard.Label": "Launch Setup Wizard",
@@ -51,6 +56,10 @@
   "midi-qol-setup-wizard.ProfileDropdown.None": "None",
   "midi-qol-setup-wizard.ProfileDropdown.Enabled": "Enabled",
   "midi-qol-setup-wizard.ProfileDropdown.Custom": "Custom",
+  "midi-qol-setup-wizard.ProfileDropdown.expandedHints": {
+    "Enabled": "Enable this feature with recommended settings for the selected automation profile.",
+    "None": "Disable this feature entirely."
+  },
 
   "midi-qol-setup-wizard.AutomationLevel": "Automation Level",
   "midi-qol-setup-wizard.Profile.AutoRollAttacksDamage": "Auto Roll Attacks & Damage",
@@ -68,6 +77,8 @@
 
   "midi-qol-setup-wizard.DetailedSection.Player": "Player Settings",
   "midi-qol-setup-wizard.DetailedSection.GM": "GM Settings",
+  "midi-qol-setup-wizard.PlayerFastForward": "Player Skip Roll Configuration Dialog",
+  "midi-qol-setup-wizard.GMFastForward": "GM Skip Roll Configuration Dialog",
   "midi-qol-setup-wizard.DetailedSection.DamageEffects": "Damage & Effects",
   "midi-qol-setup-wizard.DetailedSection.AttackRolls": "Attack Rolls",
   "midi-qol-setup-wizard.DetailedSection.DamageRolls": "Damage Rolls",
@@ -96,6 +107,9 @@
   "midi-qol-setup-wizard.DetailedSection.DiceDisplay": "Dice Display",
   "midi-qol-setup-wizard.DetailedSection.AmmunitionResources": "Ammunition & Resources",
 
+  "midi-qol-setup-wizard.PrefixGM": "GM:",
+  "midi-qol-setup-wizard.PrefixPlayer": "Player:",
+
   "midi-qol-setup-wizard.AddWoundedStyle": "Wounded Effect Style",
   "midi-qol-setup-wizard.MidiWoundedCondition": "Wounded Condition",
   "midi-qol-setup-wizard.MidiDeadCondition": "NPC 0 HP Condition",
@@ -120,6 +134,7 @@
   "midi-qol-setup-wizard.Modules.FeatureSupport": "Feature Support Modules",
   "midi-qol-setup-wizard.Modules.FeatureSupportHint": "Use only one aura module (Active Auras or Aura Effects), not both.",
   "midi-qol-setup-wizard.Modules.AutomationLibraries": "Automation Libraries",
+  "midi-qol-setup-wizard.Modules.macro-autocomplete": "Macro editor auto completion",
   "midi-qol-setup-wizard.Modules.SavingThrows": "Saving Throw Modules",
   "midi-qol-setup-wizard.Modules.Cover": "Cover Calculation Modules",
   "midi-qol-setup-wizard.Modules.Optional": "Other Optional Modules",
@@ -201,6 +216,11 @@
   "midi-qol-setup-wizard.Steps.Targeting.MixedDesc": "Auto-target templates/emanations. No target or range requirements.",
   "midi-qol-setup-wizard.Steps.Targeting.Manual": "Manual Targeting",
   "midi-qol-setup-wizard.Steps.Targeting.ManualDesc": "No auto-targeting. No target or range requirements.",
+  "midi-qol-setup-wizard.Steps.Targeting.expandedHints": {
+    "Auto": "Auto-target tokens in templates/emanations. Require targets selected and in range before rolling.",
+    "Mixed": "Auto-target tokens in templates/emanations. No target or range requirements enforced.",
+    "Manual": "No auto-targeting. Players must select targets manually. No range validation."
+  },
   "midi-qol-setup-wizard.Steps.Targeting.ConfirmTitle": "Target Confirmation",
   "midi-qol-setup-wizard.Steps.Targeting.ConfirmDisabled": "Disabled",
   "midi-qol-setup-wizard.Steps.Targeting.ConfirmDisabledDesc": "No target confirmation dialog - use targets as selected.",
@@ -235,6 +255,12 @@
   "midi-qol-setup-wizard.Steps.Damage.CardDesc": "Display damage in chat but don't apply it - use chat buttons to apply manually.",
   "midi-qol-setup-wizard.Steps.Damage.No": "None",
   "midi-qol-setup-wizard.Steps.Damage.NoDesc": "Don't show damage card or apply damage - for manual tracking only.",
+  "midi-qol-setup-wizard.Steps.Damage.expandedHints": {
+    "Auto": "Damage is applied to all tokens automatically after hits and failed saves.",
+    "AutoNPC": "Damage is auto-applied to NPCs. Player characters use chat card buttons.",
+    "Card": "Damage is shown in a chat card with buttons to apply manually. Not auto-applied.",
+    "No": "No damage card or auto-application. Track damage manually."
+  },
   "midi-qol-setup-wizard.Steps.Damage.EnableBleedingDead": "Wounded & Dead Tracking",
   "midi-qol-setup-wizard.Steps.Damage.EnableBleedingDeadDesc": "Apply wounded status at 50% HP, unconscious/dead at 0 HP.",
 

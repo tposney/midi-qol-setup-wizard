@@ -14,6 +14,33 @@ import { registerTour } from "./wizard-tour.js";
 
 const MODULE_ID = "midi-qol-setup-wizard";
 
+/** Compare two setting values, handling arrays by value rather than reference */
+function settingValuesEqual(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+  return a === b;
+}
+
+/**
+ * Extract the localization key for an option's label.
+ * Handles both plain string options ("midi-qol.foo") and object options ({ label: "midi-qol.foo", hint: "..." }).
+ */
+function getOptionLabelKey(optionValue) {
+  if (typeof optionValue === "object" && optionValue !== null) return optionValue.label;
+  return optionValue;
+}
+
+/** Get localized label for a setting, with optional prefix */
+function getSettingLabel(def, key) {
+  if (!def?.label) return key;
+  const label = game.i18n.localize(def.label);
+  if (def.labelPrefix) {
+    return `${game.i18n.localize(def.labelPrefix)} ${label}`;
+  }
+  return label;
+}
+
 // Cover module IDs in priority order (matches the order in MODULE_DEFINITIONS.cover)
 const COVER_MODULE_IDS = ["simplecover5e", "levelsautocover", "tokencover", "simbuls-cover-calculator"];
 
@@ -26,6 +53,12 @@ const SAVING_THROW_MODULES = {
 
 // Settings that use saving throw module options
 const SAVING_THROW_SETTINGS = ["playerRollSaves", "rollNPCSaves", "rollNPCLinkedSaves"];
+
+// Convenient Effects option values that require dfreds-convenient-effects
+const CE_OPTION_KEYS = ["ceonly", "ceflanked", "ceflankedNoconga", "itempri", "cepri", "both"];
+
+// Settings that have Convenient Effects-dependent options
+const CE_SETTINGS = ["checkFlanking", "autoCEEffects"];
 
 /**
  * Check if a cover module is active
@@ -404,6 +437,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (def.type === "boolean") return false;
     if (def.type === "number") return 0;
+    if (def.type === "multi-select") return [];
     if (def.type === "select" && def.options?.length > 0) {
       return def.options[0][0];
     }
@@ -439,7 +473,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       let matches = true;
 
       for (const [key, expectedValue] of Object.entries(choiceSettings)) {
-        if (this.#shadowSettings[key] !== expectedValue) {
+        if (!settingValuesEqual(this.#shadowSettings[key], expectedValue)) {
           matches = false;
           break;
         }
@@ -600,7 +634,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
       const matches = Object.entries(fullPresetSettings).every(([key, presetValue]) => {
         if (SETTING_DEFINITIONS[key]?.excludeFromCustomCheck) return true;
-        return this.#shadowSettings[key] === presetValue;
+        return settingValuesEqual(this.#shadowSettings[key], presetValue);
       });
 
       if (matches) return option.value;
@@ -643,18 +677,22 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       if (def?.excludeFromCustomCheck) continue;
 
       const currentValue = this.#shadowSettings[key];
-      if (currentValue !== presetValue) {
+      if (!settingValuesEqual(currentValue, presetValue)) {
         // Get human-readable labels for the values
-        const settingLabel = def?.label ? game.i18n.localize(def.label) : key;
+        const settingLabel = getSettingLabel(def, key);
         let presetLabel = String(presetValue);
         let currentLabel = String(currentValue);
 
         // If it's a select, try to get the option labels
-        if (def?.type === "select" && def.options) {
-          const presetOptKey = def.options[presetValue];
-          const currentOptKey = def.options[currentValue];
-          if (presetOptKey) presetLabel = game.i18n.localize(presetOptKey);
-          if (currentOptKey) currentLabel = game.i18n.localize(currentOptKey);
+        if (def?.type === "multi-select" && def.options) {
+          const labelArray = (arr) => (Array.isArray(arr) ? arr : []).map(v => def.options[v] ? game.i18n.localize(getOptionLabelKey(def.options[v])) : v).join(", ") || "None";
+          presetLabel = labelArray(presetValue);
+          currentLabel = labelArray(currentValue);
+        } else if (def?.type === "select" && def.options) {
+          const presetLabelKey = getOptionLabelKey(def.options[presetValue]);
+          const currentLabelKey = getOptionLabelKey(def.options[currentValue]);
+          if (presetLabelKey) presetLabel = game.i18n.localize(presetLabelKey);
+          if (currentLabelKey) currentLabel = game.i18n.localize(currentLabelKey);
         } else if (def?.type === "boolean") {
           presetLabel = presetValue ? "✓" : "✗";
           currentLabel = currentValue ? "✓" : "✗";
@@ -685,7 +723,10 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const currentValue = this.#shadowSettings[settingKey];
     let settingOptions = null;
 
-    if (def.type === "select") {
+    if (def.type === "multi-select") {
+      // Use options object directly - localized in the template
+      settingOptions = def.options ?? {};
+    } else if (def.type === "select") {
       if (def.isDnd5eSetting) {
         // Use dnd5e's own choices object directly
         const dnd5eSettingKey = settingKey.replace("dnd5e.", "");
@@ -701,31 +742,77 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
             settingOptions[effect.id] = effect.name ?? effect.label ?? effect.id;
           }
         }
+      } else if (def.isDynamicGMList) {
+        // Build options from active GM users
+        settingOptions = { "": game.i18n.localize("None") };
+        for (const user of game.users.filter(u => u.isGM)) {
+          settingOptions[user.id] = user.name;
+        }
       } else if (def.options) {
         // For coverCalculation and wallsBlockRange, mark inactive modules in labels
         if (settingKey === "coverCalculation" || settingKey === "wallsBlockRange") {
           settingOptions = {};
-          for (const [value, labelKey] of Object.entries(def.options)) {
+          for (const [value, optDef] of Object.entries(def.options)) {
             if (COVER_MODULE_IDS.includes(value) && !isCoverModuleActive(value)) {
               // Localize the label and append "(Not Active)" for inactive modules
-              const localizedLabel = game.i18n.localize(labelKey);
+              const localizedLabel = game.i18n.localize(getOptionLabelKey(optDef));
               const notActiveText = game.i18n.localize("midi-qol-setup-wizard.NotActive");
-              settingOptions[value] = `${localizedLabel} (${notActiveText})`;
+              if (typeof optDef === "object") {
+                settingOptions[value] = { ...optDef, label: `${localizedLabel} (${notActiveText})` };
+              } else {
+                settingOptions[value] = `${localizedLabel} (${notActiveText})`;
+              }
             } else {
-              settingOptions[value] = labelKey;
+              settingOptions[value] = optDef;
             }
           }
         } else if (SAVING_THROW_SETTINGS.includes(settingKey)) {
           // For saving throw settings, mark inactive module options
           settingOptions = {};
-          for (const [value, labelKey] of Object.entries(def.options)) {
+          for (const [value, optDef] of Object.entries(def.options)) {
             if (SAVING_THROW_MODULES[value] && !isSavingThrowModuleActive(value)) {
               // Localize the label and append "(Not Active)" for inactive modules
-              const localizedLabel = game.i18n.localize(labelKey);
+              const localizedLabel = game.i18n.localize(getOptionLabelKey(optDef));
               const notActiveText = game.i18n.localize("midi-qol-setup-wizard.NotActive");
-              settingOptions[value] = `${localizedLabel} (${notActiveText})`;
+              if (typeof optDef === "object") {
+                settingOptions[value] = { ...optDef, label: `${localizedLabel} (${notActiveText})` };
+              } else {
+                settingOptions[value] = `${localizedLabel} (${notActiveText})`;
+              }
             } else {
-              settingOptions[value] = labelKey;
+              settingOptions[value] = optDef;
+            }
+          }
+        } else if (settingKey === "autoTarget" && !(game.modules.get("walledtemplates")?.active)) {
+          // Mark walledtemplates option as "not active" when the module is not active
+          settingOptions = {};
+          for (const [value, optDef] of Object.entries(def.options)) {
+            if (value === "walledtemplates") {
+              const localizedLabel = game.i18n.localize(getOptionLabelKey(optDef));
+              const notActiveText = game.i18n.localize("midi-qol-setup-wizard.NotActive");
+              if (typeof optDef === "object") {
+                settingOptions[value] = { ...optDef, label: `${localizedLabel} (${notActiveText})` };
+              } else {
+                settingOptions[value] = `${localizedLabel} (${notActiveText})`;
+              }
+            } else {
+              settingOptions[value] = optDef;
+            }
+          }
+        } else if (CE_SETTINGS.includes(settingKey) && !(game.modules.get("dfreds-convenient-effects")?.active)) {
+          // Mark CE-dependent options as "not active" when Convenient Effects is inactive
+          settingOptions = {};
+          for (const [value, optDef] of Object.entries(def.options)) {
+            if (CE_OPTION_KEYS.includes(value)) {
+              const localizedLabel = game.i18n.localize(getOptionLabelKey(optDef));
+              const notActiveText = game.i18n.localize("midi-qol-setup-wizard.NotActive");
+              if (typeof optDef === "object") {
+                settingOptions[value] = { ...optDef, label: `${localizedLabel} (${notActiveText})` };
+              } else {
+                settingOptions[value] = `${localizedLabel} (${notActiveText})`;
+              }
+            } else {
+              settingOptions[value] = optDef;
             }
           }
         } else {
@@ -748,7 +835,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       key: settingKey,
-      label: game.i18n.localize(def.label),
+      label: getSettingLabel(def, settingKey),
       type: def.type,
       currentValue,
       options: settingOptions,
@@ -867,10 +954,14 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           }
         }
 
-        // Build options object {value: localizationKey}
+        // Build options object {value: {label, hint}} or {value: localizationKey}
         const options = {};
         for (const opt of dropdown.dropdownOptions) {
-          options[opt.value] = opt.label;
+          if (opt.hint) {
+            options[opt.value] = { label: opt.label, hint: opt.hint };
+          } else {
+            options[opt.value] = opt.label;
+          }
         }
         options["custom"] = "midi-qol-setup-wizard.ProfileDropdown.Custom";
 
@@ -900,8 +991,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           description: dropdown.description ? game.i18n.localize(dropdown.description) : null,
           currentValue: currentState,
           options: {
-            "enabled": "midi-qol-setup-wizard.ProfileDropdown.Enabled",
-            "none": "midi-qol-setup-wizard.ProfileDropdown.None",
+            "enabled": { label: "midi-qol-setup-wizard.ProfileDropdown.Enabled", hint: "midi-qol-setup-wizard.ProfileDropdown.expandedHints.Enabled" },
+            "none": { label: "midi-qol-setup-wizard.ProfileDropdown.None", hint: "midi-qol-setup-wizard.ProfileDropdown.expandedHints.None" },
             "custom": "midi-qol-setup-wizard.ProfileDropdown.Custom"
           }
         });
@@ -1054,6 +1145,15 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       })
     }));
 
+    // Calculate previous and next step numbers (1-indexed, wrapping)
+    const prevStepNum = this.#currentStep === 0 ? totalSteps : currentStepNum - 1;
+    const nextStepNum = this.#currentStep === totalSteps - 1 ? 1 : currentStepNum + 1;
+    const isLastStep = this.#currentStep === totalSteps - 1;
+    const prevStepLabel = game.i18n.format("midi-qol-setup-wizard.ReturnToStep", { step: prevStepNum });
+    const nextStepLabel = isLastStep
+      ? game.i18n.format("midi-qol-setup-wizard.ReturnToStep", { step: 1 })
+      : game.i18n.format("midi-qol-setup-wizard.AdvanceToStep", { step: nextStepNum });
+
     return {
       step: {
         ...step,
@@ -1089,7 +1189,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
               choiceData.inlineSettingData = {
                 key: settingKey,
-                label: game.i18n.localize(def.label),
+                label: getSettingLabel(def, settingKey),
                 options,
                 currentValue
               };
@@ -1101,6 +1201,10 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       currentStep: currentStepNum,
       totalSteps,
+      prevStep: prevStepNum,
+      nextStep: nextStepNum,
+      prevStepLabel,
+      nextStepLabel,
       progressPercent: Math.round((currentStepNum / totalSteps) * 100),
       isProfileStep: step.isProfileStep || false,
       canReapplyProfile: step.isProfileStep && this.#simpleChoices[step.id] !== "custom",
@@ -1364,6 +1468,9 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           value = event.currentTarget.checked;
         } else if (def.type === "number") {
           value = Number(event.currentTarget.value);
+        } else if (def.type === "multi-select") {
+          // Foundry's <multi-select> .value returns an array
+          value = event.currentTarget.value;
         } else {
           value = event.currentTarget.value;
         }
@@ -1552,7 +1659,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
             <span class="customization-preset">${c.presetLabel}</span>
             <i class="fas fa-arrow-right"></i>
             <span class="customization-current">${c.currentLabel}</span>
-            <button type="button" class="customization-revert" data-key="${c.key}" data-preset-value="${typeof c.presetValue === 'boolean' ? c.presetValue : c.presetValue}" data-preset-type="${typeof c.presetValue}" title="${game.i18n.localize("midi-qol-setup-wizard.RevertToDefault")}">
+            <button type="button" class="customization-revert" data-key="${c.key}" data-preset-value='${Array.isArray(c.presetValue) ? JSON.stringify(c.presetValue) : c.presetValue}' data-preset-type="${Array.isArray(c.presetValue) ? 'array' : typeof c.presetValue}" title="${game.i18n.localize("midi-qol-setup-wizard.RevertToDefault")}">
               <i class="fas fa-undo"></i>
             </button>
           </div>
@@ -1597,6 +1704,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
             presetValue = presetValue === "true";
           } else if (presetType === "number") {
             presetValue = Number(presetValue);
+          } else if (presetType === "array") {
+            presetValue = JSON.parse(presetValue);
           }
 
           // Revert the setting in shadow
@@ -1650,6 +1759,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const exportBtn = createBtn("download", "midi-qol-setup-wizard.ExportSettingsLabel", "midi-qol-setup-wizard.ExportSettingsHint", () => this._onExportSettings());
     const loadBtn = createBtn("upload", "midi-qol-setup-wizard.LoadSettingsLabel", "midi-qol-setup-wizard.LoadSettingsHint", () => this._onLoadSettings());
     const applyBtn = createBtn("check", "midi-qol-setup-wizard.Finish", "midi-qol-setup-wizard.ApplySettingsHint", async () => {
+      const confirmed = await this.#showApplyConfirmationDialog();
+      if (!confirmed) return;
       await this.#applySettings();
       await game.settings.set(MODULE_ID, "hasRunWizard", true);
       this.#settingsSaved = true;
@@ -1675,9 +1786,12 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       });
       if (shouldSave) {
-        await this.#applySettings();
-        await game.settings.set(MODULE_ID, "hasRunWizard", true);
-        ui.notifications.info(game.i18n.localize("midi-qol-setup-wizard.SettingsApplied"));
+        const confirmed = await this.#showApplyConfirmationDialog();
+        if (confirmed) {
+          await this.#applySettings();
+          await game.settings.set(MODULE_ID, "hasRunWizard", true);
+          ui.notifications.info(game.i18n.localize("midi-qol-setup-wizard.SettingsApplied"));
+        }
       }
     }
     // Unregister the settings hook
@@ -1691,6 +1805,168 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   // ============================================
   // Settings Application
   // ============================================
+
+  /**
+   * Compute the list of settings that will change when applied.
+   * Compares the current game settings with the wizard's shadow settings.
+   * @returns {Array<{key: string, label: string, oldValue: any, oldLabel: string, newValue: any, newLabel: string}>}
+   */
+  #computeSettingsChanges() {
+    const changes = [];
+    const currentSettings = game.settings.get("midi-qol", "ConfigSettings");
+
+    for (const [key, newValue] of Object.entries(this.#shadowSettings)) {
+      const def = SETTING_DEFINITIONS[key];
+      if (!def) continue;
+
+      // Get the current value from the appropriate source
+      const oldValue = this.#readSettingValue(key, def, currentSettings);
+
+      // Skip if values are the same
+      if (settingValuesEqual(oldValue, newValue)) continue;
+
+      // Get human-readable labels
+      const settingLabel = getSettingLabel(def, key);
+      let oldLabel = this.#formatSettingValue(oldValue, def);
+      let newLabel = this.#formatSettingValue(newValue, def);
+
+      changes.push({
+        key,
+        label: settingLabel,
+        oldValue,
+        oldLabel,
+        newValue,
+        newLabel
+      });
+    }
+
+    // Sort changes alphabetically by label
+    changes.sort((a, b) => a.label.localeCompare(b.label));
+
+    return changes;
+  }
+
+  /**
+   * Format a setting value for display in the confirmation dialog.
+   * @param {*} value - The setting value
+   * @param {Object} def - The setting definition
+   * @returns {string} A human-readable label for the value
+   */
+  #formatSettingValue(value, def) {
+    if (value === undefined || value === null) return "—";
+
+    if (def?.type === "multi-select" && def.options) {
+      const arr = Array.isArray(value) ? value : [];
+      if (arr.length === 0) return "None";
+      return arr.map(v => def.options[v] ? game.i18n.localize(getOptionLabelKey(def.options[v])) : v).join(", ");
+    }
+
+    if (def?.type === "select" && def.options) {
+      const labelKey = getOptionLabelKey(def.options[value]);
+      if (labelKey) return game.i18n.localize(labelKey);
+    }
+
+    if (def?.type === "boolean") {
+      return value ? "✓ Enabled" : "✗ Disabled";
+    }
+
+    if (def?.type === "number") {
+      return String(value);
+    }
+
+    return String(value);
+  }
+
+  /**
+   * Show a confirmation dialog listing all settings changes before applying.
+   * @returns {Promise<boolean>} True if user confirms, false otherwise
+   */
+  async #showApplyConfirmationDialog() {
+    const changes = this.#computeSettingsChanges();
+
+    // If no changes, notify and return false (don't need to apply)
+    if (changes.length === 0) {
+      ui.notifications.info(game.i18n.localize("midi-qol-setup-wizard.ConfirmApply.NoChanges"));
+      return false;
+    }
+
+    // Build the dialog content with a table of changes
+    const tableRows = changes.map(c => `
+      <tr>
+        <td class="setting-name">${c.label}</td>
+        <td class="old-value">${c.oldLabel}</td>
+        <td class="arrow">→</td>
+        <td class="new-value">${c.newLabel}</td>
+      </tr>
+    `).join("");
+
+    const content = `
+      <p>${game.i18n.localize("midi-qol-setup-wizard.ConfirmApply.Content")}</p>
+      <div class="confirm-apply-changes" style="max-height: 50vh; overflow-y: auto;">
+        <table class="changes-table">
+          <thead>
+            <tr>
+              <th>Setting</th>
+              <th>Current</th>
+              <th></th>
+              <th>New</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </div>
+      <style>
+        .changes-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12px;
+        }
+        .changes-table th, .changes-table td {
+          padding: 4px 8px;
+          text-align: left;
+          border-bottom: 1px solid var(--color-border-light-tertiary);
+        }
+        .changes-table th {
+          background: var(--color-cool-5);
+          font-weight: bold;
+        }
+        .changes-table .setting-name {
+          font-weight: 500;
+        }
+        .changes-table .old-value {
+          color: var(--color-text-dark-secondary);
+        }
+        .changes-table .arrow {
+          text-align: center;
+          color: var(--color-text-dark-secondary);
+          width: 20px;
+        }
+        .changes-table .new-value {
+          color: var(--color-text-dark-primary);
+          font-weight: 500;
+        }
+      </style>
+    `;
+
+    return foundry.applications.api.DialogV2.confirm({
+      window: {
+        title: game.i18n.localize("midi-qol-setup-wizard.ConfirmApply.Title"),
+        icon: "fas fa-check-circle"
+      },
+      content,
+      yes: {
+        label: game.i18n.localize("midi-qol-setup-wizard.ConfirmApply.Apply"),
+        icon: "fas fa-check"
+      },
+      no: {
+        label: game.i18n.localize("midi-qol-setup-wizard.ConfirmApply.Cancel"),
+        icon: "fas fa-times"
+      },
+      position: { width: 550 }
+    });
+  }
 
   async #applySettings() {
     // Set flag to prevent hook from re-initializing while we apply settings

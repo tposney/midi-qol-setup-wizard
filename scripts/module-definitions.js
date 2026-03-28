@@ -4,15 +4,16 @@
  */
 export const MODULE_DEFINITIONS = {
   required: [
-    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "13.0.38" },
+    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "13.0.43" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib", minVersion: "0.0" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
-    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "13.0.4" }
+    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "13.0.19" }
   ],
   featureSupport: [
     { id: "chatlog-prune", name: "Chat Log Prune", description: "midi-qol-setup-wizard.Modules.chatlog-prune", minVersion: "1.0.1", recommended: true },
     { id: "times-up", name: "Times Up", description: "midi-qol-setup-wizard.Modules.times-up", minVersion: "13.0.0", recommended: true },
     { id: "ActiveAuras", name: "Active Auras", description: "midi-qol-setup-wizard.Modules.ActiveAuras", minVersion: "0.4.13", exclusive: "aura" },
+    { id: "macro-autocomplete", name: "Macro Auto Complete", description: "midi-qol-setup-wizard.Modules.macro-autocomplete", minVersion: "1.0.0" },  
     { id: "auraeffects", name: "Aura Effects", description: "midi-qol-setup-wizard.Modules.auraeffects", minVersion: "1.3.4", exclusive: "aura", recommended: true },
     { id: "effectmacro", name: "Effect Macro", description: "midi-qol-setup-wizard.Modules.effectmacro", minVersion: "13.0.0" },
     { id: "hide-npc-names", name: "Hide NPC Names", description: "midi-qol-setup-wizard.Modules.hide-npc-names", minVersion: "0.0", recommended: true },

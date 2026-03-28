@@ -163,11 +163,33 @@
 }
 
 .wizard-profile-dropdowns,
-.wizard-checkbox-options,
-.wizard-inline-settings {
+.wizard-checkbox-options {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+/* Inline settings - each setting on its own line with options flowing horizontally */
+.wizard-inline-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wizard-inline-settings .inline-setting {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.wizard-inline-settings .inline-setting-control {
+  width: 100%;
+  max-width: none;
+}
+
+/* Multi-select in inline settings - full width */
+.wizard-inline-settings multi-select {
+  width: 100%;
 }
 
 .wizard-profile-dropdowns { flex-shrink: 0; }

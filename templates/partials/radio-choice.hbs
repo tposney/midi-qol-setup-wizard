@@ -27,7 +27,7 @@
     {{#if inlineSettingData}}
     <div class="choice-inline-setting">
       <select class="choice-inline-setting-control" data-setting="{{inlineSettingData.key}}">
-        {{selectOptions inlineSettingData.options selected=inlineSettingData.currentValue localize=true}}
+        {{midiSelectOptions inlineSettingData.options selected=inlineSettingData.currentValue localize=true}}
       </select>
     </div>
     {{/if}}

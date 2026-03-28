@@ -17,14 +17,12 @@ Top-level dropdown that sets overall automation level.
 ### Full Automation
 ```
 autoRollAttack: true
-autoFastForward: "all"
-autoFastForwardAbilityRolls: true
+autoFastForward: ["attack", "damage", "check", "save", "skill", "tool"]
 autoRollDamage: "onHit"
 confirmAttackDamage: "none"
 gmAutoAttack: true
-gmAutoFastForwardAttack: true
+gmAutoFastForward: ["attack", "damage", "check", "save", "skill", "tool"]
 gmAutoDamage: "onHit"
-gmAutoFastForwardDamage: true
 autoItemEffects: "applyRemove"
 autoCEEffects: "itempri"
 nearbyFoe: 5
@@ -39,14 +37,12 @@ recordAOO: "all"
 ### Semi Automation
 ```
 autoRollAttack: true
-autoFastForward: "attack"
-autoFastForwardAbilityRolls: false
+autoFastForward: ["attack"]
 autoRollDamage: "onHit"
 confirmAttackDamage: "gmOnly"
 gmAutoAttack: true
-gmAutoFastForwardAttack: true
+gmAutoFastForward: ["attack", "damage"]
 gmAutoDamage: "onHit"
-gmAutoFastForwardDamage: true
 autoItemEffects: "applyRemove"
 autoCEEffects: "none"
 nearbyFoe: 5
@@ -59,14 +55,12 @@ recordAOO: "all"
 ### Minimal Automation
 ```
 autoRollAttack: false
-autoFastForward: "off"
-autoFastForwardAbilityRolls: false
+autoFastForward: []
 autoRollDamage: "none"
 confirmAttackDamage: "none"
 gmAutoAttack: false
-gmAutoFastForwardAttack: false
+gmAutoFastForward: []
 gmAutoDamage: "none"
-gmAutoFastForwardDamage: false
 autoItemEffects: "off"
 autoCEEffects: "none"
 nearbyFoe: 0
@@ -86,8 +80,8 @@ The Profile tab has dropdowns that control groups of settings. Some delegate to 
 
 | State | Settings |
 |-------|----------|
-| None | `autoRollAttack: false`, `autoFastForward: "off"`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoFastForwardAttack: false`, `gmAutoDamage: "none"*`, `gmAutoFastForwardDamage: false` |
-| Enabled | `autoRollAttack: true`, `autoFastForward: "all"`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoFastForwardAttack: true`, `gmAutoDamage: "onHit"`, `gmAutoFastForwardDamage: true` |
+| None | `autoRollAttack: false`, `autoFastForward: []`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoFastForward: []`, `gmAutoDamage: "none"*` |
+| Enabled | `autoRollAttack: true`, `autoFastForward: ["attack", "damage"]`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoFastForward: ["attack", "damage"]`, `gmAutoDamage: "onHit"` |
 
 *CPR compatibility: "none" becomes "onHit" when CPR is active.
 

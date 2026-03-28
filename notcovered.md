@@ -121,7 +121,6 @@ Use this table to specify what value each setting should have for each automatio
 | Setting | Full | Semi | Minimal | Notes |
 |---------|------|------|---------|-------|
 | `EnableWorkflow` | | | | Enable automation of rolls (client setting) |
-| `PreferredGM` | | | | Preferred GM for socket calls |
 | `ReplaceDefaultActivities` | | | | Replace existing activities with midi versions |
 | `showGM` (nsaFlag) | | | | GM sees all whispered messages |
 | `ForceHideRoll` | | | | Display nothing to non-recipients for private/blind/self-rolls |

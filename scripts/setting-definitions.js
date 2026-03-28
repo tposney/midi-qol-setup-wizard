@@ -4,13 +4,18 @@
  */
 
 /**
- * Helper to convert array of keys to options object
+ * Helper to convert array of keys to options object with label and hint.
+ * The hint key is "prefix.expandedHints.key" — if no translation exists for the hint,
+ * midiSelectOptions will omit the tooltip automatically.
  * @param {string} prefix - Localization key prefix
  * @param {string[]} keys - Array of option keys
- * @returns {Object} Options object { key: "prefix.key" }
+ * @returns {Object} Options object { key: { label: "prefix.key", hint: "prefix.expandedHints.key" } }
  */
 function keysToOptions(prefix, keys) {
-  return Object.fromEntries(keys.map(key => [key, `${prefix}.${key}`]));
+  return Object.fromEntries(keys.map(key => [key, {
+    label: `${prefix}.${key}`,
+    hint: `${prefix}.expandedHints.${key}`
+  }]));
 }
 
 export const SETTING_DEFINITIONS = {
@@ -19,14 +24,21 @@ export const SETTING_DEFINITIONS = {
   // ============================================
   autoRollAttack: { type: "boolean", label: "midi-qol.AutoRollAttack.Name" },
   autoFastForward: {
-    type: "select",
-    label: "midi-qol.AutoFastForward.Name",
-    options: keysToOptions("midi-qol.clickOptions", ["off", "attack", "damage", "all"])
+    type: "multi-select",
+    label: "midi-qol-setup-wizard.PlayerFastForward",
+    options: {
+      attack: "midi-qol.fastForwardOptions.attack",
+      damage: "midi-qol.fastForwardOptions.damage",
+      check: "midi-qol.fastForwardOptions.check",
+      save: "midi-qol.fastForwardOptions.save",
+      skill: "midi-qol.fastForwardOptions.skill",
+      tool: "midi-qol.fastForwardOptions.tool"
+    }
   },
   autoRollDamage: {
     type: "select",
     label: "midi-qol.AutoRollDamage.Name",
-    options: keysToOptions("midi-qol.autoRollDamageOptions", ["none", "onHit", "always"])
+    options: keysToOptions("midi-qol.autoRollDamageOptions", ["none", "always", "saveOnly", "onHit"])
   },
 
   // ============================================
@@ -42,14 +54,28 @@ export const SETTING_DEFINITIONS = {
   // GM Settings
   // ============================================
   gmAutoAttack: { type: "boolean", label: "midi-qol.AutoAttack.Name" },
-  gmAutoFastForwardAttack: { type: "boolean", label: "midi-qol.AutoFastForwardAttack.Name" },
+  gmAutoFastForward: {
+    type: "multi-select",
+    label: "midi-qol-setup-wizard.GMFastForward",
+    options: {
+      attack: "midi-qol.fastForwardOptions.attack",
+      damage: "midi-qol.fastForwardOptions.damage",
+      check: "midi-qol.fastForwardOptions.check",
+      save: "midi-qol.fastForwardOptions.save",
+      skill: "midi-qol.fastForwardOptions.skill",
+      tool: "midi-qol.fastForwardOptions.tool"
+    }
+  },
   gmAutoDamage: {
     type: "select",
     label: "midi-qol.AutoDamage.Name",
-    options: keysToOptions("midi-qol.autoRollDamageOptions", ["none", "onHit", "always"])
+    options: keysToOptions("midi-qol.autoRollDamageOptions", ["none", "always", "saveOnly", "onHit"])
   },
-  gmAutoFastForwardDamage: { type: "boolean", label: "midi-qol.AutoFastForwardDamage.Name" },
-  autoFastForwardAbilityRolls: { type: "boolean", label: "midi-qol.AutoFastForwardAbilityRolls.Name", isMidiTopLevel: true },
+  preferredGM: {
+    type: "select",
+    label: "midi-qol.PreferredGM.Name",
+    isDynamicGMList: true
+  },
 
   // ============================================
   // Damage Application
@@ -83,12 +109,18 @@ export const SETTING_DEFINITIONS = {
   autoTarget: {
     type: "select",
     label: "midi-qol.AutoTarget.Name",
-    options: keysToOptions("midi-qol.autoTargetOptions", ["none", "wallsBlock", "wallsBlockIgnoreDefeated"])
+    options: keysToOptions("midi-qol.autoTargetOptions", [
+      "none", "always", "alwaysIgnoreIncapacitated", "alwaysIgnoreDefeated",
+      "wallsBlock", "wallsBlockIgnoreIncapacitated", "wallsBlockIgnoreDefeated", "walledtemplates"
+    ])
   },
   rangeTarget: {
     type: "select",
     label: "midi-qol.RangeTarget.Name",
-    options: keysToOptions("midi-qol.rangeTargetOptions", ["none", "always", "alwaysIgnoreDefeated"])
+    options: keysToOptions("midi-qol.rangeTargetOptions", [
+      "none", "always", "alwaysIgnoreIncapacitated", "alwaysIgnoreDefeated",
+      "wallsBlock", "wallsBlockIgnoreIncapacitated", "wallsBlockIgnoreDefeated"
+    ])
   },
   requiresTargets: {
     type: "select",
@@ -109,7 +141,7 @@ export const SETTING_DEFINITIONS = {
     type: "select",
     label: "midi-qol.PlayerRollSaves.Name",
     options: keysToOptions("midi-qol.playerRollSavesOptions", [
-      "none", "nonePublic", "noneDialogPublic", "noneDialogPrivate", "noneDialogSelf", "chat", "mtb", "ftb", "rer"
+      "none", "nonePublic", "noneDialogPublic", "noneDialogPrivate", "noneDialogSelf", "noneDialogBlind", "chat", "mtb", "ftb", "rer"
     ])
   },
   rollNPCSaves: {
@@ -131,7 +163,7 @@ export const SETTING_DEFINITIONS = {
     type: "select",
     label: "midi-qol.HideRollDetails.Name",
     options: keysToOptions("midi-qol.hideRollDetailsOptions", [
-      "none", "detailsDSN", "details", "d20Only", "hitDamage", "hitCriticalDamage", "all"
+      "none", "detailsDSN", "details", "d20Only", "hitDamage", "hitCriticalDamage", "attackTotalOnly", "d20AttackOnly", "all"
     ])
   },
   playerDamageCard: {
@@ -193,54 +225,55 @@ export const SETTING_DEFINITIONS = {
   },
 
   // ============================================
-  // Critical Damage (top-level midi-qol settings)
+  // Critical Damage (now in configSettings)
   // ============================================
   criticalDamage: {
     type: "select",
     label: "midi-qol.CriticalDamage.Name",
     options: keysToOptions("midi-qol.CriticalDamageChoices", [
-      "default", "maxDamage", "maxCrit", "maxAll", "doubleDice", "explode", "baseDamage"
+      "default", "maxDamage", "maxCrit", "maxCritRoll", "maxAll", "doubleDice", "explode",
+      "maxDamageExplode", "explodeCharacter", "explodeNPC", "baseDamage", "maxBaseRollCrit", "bestOfTwo"
     ]),
-    isMidiTopLevel: true,
     excludeFromCustomCheck: true
   },
   criticalDamageGM: {
     type: "select",
     label: "midi-qol.CriticalDamageGM.Name",
     options: keysToOptions("midi-qol.CriticalDamageChoices", [
-      "default", "maxDamage", "maxCrit", "maxAll", "doubleDice", "explode", "baseDamage"
+      "default", "maxDamage", "maxCrit", "maxCritRoll", "maxAll", "doubleDice", "explode",
+      "maxDamageExplode", "explodeCharacter", "explodeNPC", "baseDamage", "maxBaseRollCrit", "bestOfTwo"
     ]),
-    isMidiTopLevel: true,
     excludeFromCustomCheck: true
   },
   coloredBorders: {
     type: "select",
     label: "midi-qol.ColoredBorders.Name",
     options: keysToOptions("midi-qol.ColoredBordersOptions", [
-      "none", "borders", "borderNamesText", "targetsOnly", "targetsBorderNamesText"
-    ]),
-    isMidiTopLevel: true
+      "none", "borders", "borderNamesText", "borderNamesBackground"
+    ])
   },
 
   // ============================================
   // Ammunition & Resources
   // ============================================
   checkTwoHanded: { type: "boolean", label: "midi-qol.CheckTwoHanded.Name" },
-  chooseAmmunition: { type: "boolean", label: "midi-qol.ChooseAmmunition.Name" },
-  confirmAmmunition: { type: "boolean", label: "midi-qol.ConfirmAmmunition.Name" },
-  gmConfirmAmmunition: { type: "boolean", label: "midi-qol.GMConfirmAmmunition.Name" },
+  chooseAmmunition: { type: "boolean", label: "midi-qol-setup-wizard.ChooseAmmunition" },
+  confirmAmmunition: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixPlayer", label: "midi-qol.ConfirmAmmunition.Name" },
+  gmConfirmAmmunition: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixGM", label: "midi-qol.ConfirmAmmunition.Name" },
   consumeResource: {
     type: "select",
+    labelPrefix: "midi-qol-setup-wizard.PrefixPlayer",
     label: "midi-qol.ConsumeResource.Name",
     options: keysToOptions("midi-qol.ConsumeResourceOptions", ["none", "spell", "item", "both"])
   },
   gmConsumeResource: {
     type: "select",
-    label: "midi-qol.GMConsumeResource.Name",
+    labelPrefix: "midi-qol-setup-wizard.PrefixGM",
+    label: "midi-qol.ConsumeResource.Name",
     options: keysToOptions("midi-qol.ConsumeResourceOptions", ["none", "spell", "item", "both"])
   },
-  playerRequireAmmunition: { type: "boolean", label: "midi-qol.PlayerRequireAmmunition.Name" },
-  gmRequireAmmunition: { type: "boolean", label: "midi-qol.GMRequireAmmunition.Name" },
+  playerRequireAmmunition: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixPlayer", label: "midi-qol.RequireAmmunition.Name" },
+  gmRequireAmmunition: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixGM", label: "midi-qol.RequireAmmunition.Name" },
 
   // ============================================
   // Concentration
@@ -267,12 +300,12 @@ export const SETTING_DEFINITIONS = {
   autoItemEffects: {
     type: "select",
     label: "midi-qol.AutoEffects.Name",
-    options: keysToOptions("midi-qol.AutoEffectsOptions", ["off", "applyRemove"])
+    options: keysToOptions("midi-qol.AutoEffectsOptions", ["off", "applyNoButton", "applyRemove", "applyLeave"])
   },
   autoCEEffects: {
     type: "select",
     label: "midi-qol.AutoCEEffects.Name",
-    options: keysToOptions("midi-qol.AutoCEEffectsOptions", ["none", "itempri", "cepri"])
+    options: keysToOptions("midi-qol.AutoCEEffectsOptions", ["none", "itempri", "cepri", "both"])
   },
 
   // ============================================
@@ -354,6 +387,19 @@ export const SETTING_DEFINITIONS = {
     ]),
     isOptionalRule: true
   },
+  flankingBonus: {
+    type: "select",
+    label: "midi-qol.FlankingBonus.Name",
+    options: {
+      advantage: { label: "midi-qol.FlankingBonusOptions.advantage" },
+      1: { label: "midi-qol.FlankingBonusOptions.1" },
+      2: { label: "midi-qol.FlankingBonusOptions.2" },
+      3: { label: "midi-qol.FlankingBonusOptions.3" },
+      4: { label: "midi-qol.FlankingBonusOptions.4" },
+      5: { label: "midi-qol.FlankingBonusOptions.5" }
+    },
+    isOptionalRule: true
+  },
   coverCalculation: {
     type: "select",
     label: "midi-qol.CoverCalculation.Name",
@@ -387,7 +433,7 @@ export const SETTING_DEFINITIONS = {
   invisAdvantage: {
     type: "select",
     label: "midi-qol.InvisAdvantage.Name",
-    options: keysToOptions("midi-qol.InvisAdvantageOptions", ["none", "RAW", "vision"]),
+    options: keysToOptions("midi-qol.InvisAdvantageOptions", ["none", "RAW2014", "RAW2024", "vision"]),
     isOptionalRule: true
   },
   hiddenAdvantage: {
@@ -407,6 +453,12 @@ export const SETTING_DEFINITIONS = {
   criticalNat20: { type: "boolean", label: "midi-qol.CriticalNat20.Name", isOptionalRule: true },
   criticalSaves: { type: "boolean", label: "midi-qol.CriticalSaves.Name", isOptionalRule: true },
   distanceIncludesHeight: { type: "boolean", label: "midi-qol.DistanceIncludesHeight.Name", isOptionalRule: true },
+  distanceMeasurement: {
+    type: "select",
+    label: "midi-qol.DistanceMeasurement.Name",
+    options: keysToOptions("midi-qol.DistanceMeasurementOptions", ["default", "center", "perimeter"]),
+    isOptionalRule: true
+  },
   activeDefence: { type: "boolean", label: "midi-qol.ActiveDefence.Name", isOptionalRule: true },
 
   // ============================================

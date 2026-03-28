@@ -22,14 +22,12 @@ const PROFILE_PRESETS = {
   full: {
     // Auto roll settings (controlled by autoRollAttacksDamage dropdown - no targetStep)
     autoRollAttack: true,
-    autoFastForward: "all",
-    autoFastForwardAbilityRolls: true,
+    autoFastForward: ["attack", "damage"],
     autoRollDamage: "onHit",
     confirmAttackDamage: "none",
     gmAutoAttack: true,
-    gmAutoFastForwardAttack: true,
+    gmAutoFastForward: ["attack", "damage", "check", "save", "skill", "tool"],
     gmAutoDamage: "onHit",
-    gmAutoFastForwardDamage: true,
     // Effects settings (controlled by applyEffects dropdown - no targetStep)
     autoItemEffects: "applyRemove",
     autoCEEffects: "itempri",
@@ -45,14 +43,12 @@ const PROFILE_PRESETS = {
   semi: {
     // Auto roll settings (controlled by autoRollAttacksDamage dropdown - no targetStep)
     autoRollAttack: true,
-    autoFastForward: "attack",
-    autoFastForwardAbilityRolls: false,
+    autoFastForward: ["attack"],
     autoRollDamage: "onHit",
     confirmAttackDamage: "gmOnly",
     gmAutoAttack: true,
-    gmAutoFastForwardAttack: true,
+    gmAutoFastForward: ["attack", "damage"],
     gmAutoDamage: "onHit",
-    gmAutoFastForwardDamage: true,
     // Effects settings (controlled by applyEffects dropdown - no targetStep)
     autoItemEffects: "applyRemove",
     autoCEEffects: "none",
@@ -66,14 +62,12 @@ const PROFILE_PRESETS = {
   minimal: {
     // Auto roll settings (controlled by autoRollAttacksDamage dropdown - no targetStep)
     autoRollAttack: false,
-    autoFastForward: "off",
-    autoFastForwardAbilityRolls: false,
+    autoFastForward: [],
     autoRollDamage: "none",
     confirmAttackDamage: "none",
     gmAutoAttack: false,
-    gmAutoFastForwardAttack: false,
+    gmAutoFastForward: [],
     gmAutoDamage: "none",
-    gmAutoFastForwardDamage: false,
     // Effects settings (controlled by applyEffects dropdown - no targetStep)
     autoItemEffects: "off",
     autoCEEffects: "none",
@@ -251,6 +245,14 @@ function getFirstActiveCoverModule() {
  * @param {Function} [config.isEnabledOverride] - Custom function to check if settings match enabled state
  * @returns {Object} Profile dropdown definition
  */
+/** Compare two setting values, handling arrays by value rather than reference */
+function settingValuesEqual(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+  return a === b;
+}
+
 function createProfileDropdown({ id, label, description, targetStep, settings, noneSettingsOverride, enabledSettingsOverride, isEnabledOverride }) {
   return {
     id,
@@ -274,14 +276,14 @@ function createProfileDropdown({ id, label, description, targetStep, settings, n
     isNone: (s) => {
       // Check if all settings match their none values
       for (const [key, [noneValue]] of Object.entries(settings)) {
-        if (s[key] !== noneValue) return false;
+        if (!settingValuesEqual(s[key], noneValue)) return false;
       }
       return true;
     },
     isEnabled: isEnabledOverride || ((s) => {
       // Check if all settings match their enabled values
       for (const [key, [, enabledValue]] of Object.entries(settings)) {
-        if (s[key] !== enabledValue) return false;
+        if (!settingValuesEqual(s[key], enabledValue)) return false;
       }
       return true;
     })
@@ -324,24 +326,18 @@ export const WIZARD_STEPS = [
         description: "midi-qol-setup-wizard.Profile.AutoRollAttacksDamageDesc",
         settings: {
           autoRollAttack: [false, true],
-          autoFastForward: ["off", "all"],
           autoRollDamage: ["none", "onHit"],
           gmAutoAttack: [false, true],
-          gmAutoFastForwardAttack: [false, true],
-          gmAutoDamage: ["none", "onHit"],
-          gmAutoFastForwardDamage: [false, true]
+          gmAutoDamage: ["none", "onHit"]
         },
         // Custom none settings for CPR compatibility
         noneSettingsOverride: () => {
           const damageValue = isCPRActive() ? "onHit" : "none";
           return {
             autoRollAttack: false,
-            autoFastForward: "off",
             autoRollDamage: damageValue,
             gmAutoAttack: false,
-            gmAutoFastForwardAttack: false,
-            gmAutoDamage: damageValue,
-            gmAutoFastForwardDamage: false
+            gmAutoDamage: damageValue
           };
         }
       }),
@@ -353,9 +349,9 @@ export const WIZARD_STEPS = [
         targetStep: "targeting",
         isMultiOption: true,
         dropdownOptions: [
-          { value: "auto", label: "midi-qol-setup-wizard.Steps.Targeting.Auto" },
-          { value: "mixed", label: "midi-qol-setup-wizard.Steps.Targeting.Mixed" },
-          { value: "manual", label: "midi-qol-setup-wizard.Steps.Targeting.Manual" }
+          { value: "auto", label: "midi-qol-setup-wizard.Steps.Targeting.Auto", hint: "midi-qol-setup-wizard.Steps.Targeting.expandedHints.Auto" },
+          { value: "mixed", label: "midi-qol-setup-wizard.Steps.Targeting.Mixed", hint: "midi-qol-setup-wizard.Steps.Targeting.expandedHints.Mixed" },
+          { value: "manual", label: "midi-qol-setup-wizard.Steps.Targeting.Manual", hint: "midi-qol-setup-wizard.Steps.Targeting.expandedHints.Manual" }
         ],
         // Returns settings for a given dropdown value - matches Tab 4's getSettingsForChoice
         getSettingsForValue(value) {
@@ -378,10 +374,10 @@ export const WIZARD_STEPS = [
         targetStep: "checkHits",
         isMultiOption: true,
         dropdownOptions: [
-          { value: "all", label: "midi-qol.autoCheckHitOptions.all" },
-          { value: "whisper", label: "midi-qol.autoCheckHitOptions.whisper" },
-          { value: "gmOnly", label: "midi-qol.autoCheckHitOptions.gmOnly" },
-          { value: "none", label: "midi-qol.autoCheckHitOptions.none" }
+          { value: "all", label: "midi-qol.autoCheckHitOptions.all", hint: "midi-qol.autoCheckHitOptions.expandedHints.all" },
+          { value: "whisper", label: "midi-qol.autoCheckHitOptions.whisper", hint: "midi-qol.autoCheckHitOptions.expandedHints.whisper" },
+          { value: "gmOnly", label: "midi-qol.autoCheckHitOptions.gmOnly", hint: "midi-qol.autoCheckHitOptions.expandedHints.gmOnly" },
+          { value: "none", label: "midi-qol.autoCheckHitOptions.none", hint: "midi-qol.autoCheckHitOptions.expandedHints.none" }
         ],
         // Returns settings for a given dropdown value
         // If anything but "none" is selected, enable reactions/flanking/cover
@@ -408,12 +404,12 @@ export const WIZARD_STEPS = [
         targetStep: "saves",
         isMultiOption: true,
         dropdownOptions: [
-          { value: "allShow", label: "midi-qol.autoCheckSavesOptions.allShow" },
-          { value: "all", label: "midi-qol.autoCheckSavesOptions.all" },
-          { value: "allNoRoll", label: "midi-qol.autoCheckSavesOptions.allNoRoll" },
-          { value: "whisper", label: "midi-qol.autoCheckSavesOptions.whisper" },
-          { value: "gmOnly", label: "midi-qol.autoCheckSavesOptions.gmOnly" },
-          { value: "none", label: "midi-qol.autoCheckSavesOptions.none" }
+          { value: "allShow", label: "midi-qol.autoCheckSavesOptions.allShow", hint: "midi-qol.autoCheckSavesOptions.expandedHints.allShow" },
+          { value: "all", label: "midi-qol.autoCheckSavesOptions.all", hint: "midi-qol.autoCheckSavesOptions.expandedHints.all" },
+          { value: "allNoRoll", label: "midi-qol.autoCheckSavesOptions.allNoRoll", hint: "midi-qol.autoCheckSavesOptions.expandedHints.allNoRoll" },
+          { value: "whisper", label: "midi-qol.autoCheckSavesOptions.whisper", hint: "midi-qol.autoCheckSavesOptions.expandedHints.whisper" },
+          { value: "gmOnly", label: "midi-qol.autoCheckSavesOptions.gmOnly", hint: "midi-qol.autoCheckSavesOptions.expandedHints.gmOnly" },
+          { value: "none", label: "midi-qol.autoCheckSavesOptions.none", hint: "midi-qol.autoCheckSavesOptions.expandedHints.none" }
         ],
         // Returns settings for a given dropdown value - only controls autoCheckSaves
         getSettingsForValue(value) {
@@ -434,10 +430,10 @@ export const WIZARD_STEPS = [
         targetStep: "damage",
         isMultiOption: true,
         dropdownOptions: [
-          { value: "auto", label: "midi-qol-setup-wizard.Steps.Damage.Auto" },
-          { value: "autoNPC", label: "midi-qol-setup-wizard.Steps.Damage.AutoNPC" },
-          { value: "card", label: "midi-qol-setup-wizard.Steps.Damage.Card" },
-          { value: "no", label: "midi-qol-setup-wizard.Steps.Damage.No" }
+          { value: "auto", label: "midi-qol-setup-wizard.Steps.Damage.Auto", hint: "midi-qol-setup-wizard.Steps.Damage.expandedHints.Auto" },
+          { value: "autoNPC", label: "midi-qol-setup-wizard.Steps.Damage.AutoNPC", hint: "midi-qol-setup-wizard.Steps.Damage.expandedHints.AutoNPC" },
+          { value: "card", label: "midi-qol-setup-wizard.Steps.Damage.Card", hint: "midi-qol-setup-wizard.Steps.Damage.expandedHints.Card" },
+          { value: "no", label: "midi-qol-setup-wizard.Steps.Damage.No", hint: "midi-qol-setup-wizard.Steps.Damage.expandedHints.No" }
         ],
         // Returns settings for a given dropdown value - matches Tab 7's getSettingsForChoice
         // Note: Does NOT include wounded/dead settings - those are controlled by Tab 7's checkbox
@@ -464,15 +460,17 @@ export const WIZARD_STEPS = [
         }
       })
     ],
+    // Fast-forward settings displayed after Auto Roll Attacks and Damage dropdown
+    inlineSettings: ["autoFastForward", "gmAutoFastForward"],
     choices: [],
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.Player",
-        settings: ["autoRollAttack", "autoFastForward", "autoFastForwardAbilityRolls", "autoRollDamage", "confirmAttackDamage"]
+        settings: ["autoRollAttack", "autoRollDamage", "confirmAttackDamage"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.GM",
-        settings: ["gmAutoAttack", "gmAutoFastForwardAttack", "gmAutoDamage", "gmAutoFastForwardDamage"]
+        settings: ["gmAutoAttack", "gmAutoDamage", "preferredGM"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.AttackRolls",
@@ -484,7 +482,7 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.AmmunitionResources",
-        settings: ["checkTwoHanded", "chooseAmmunition", "confirmAmmunition", "gmConfirmAmmunition", "consumeResource", "gmConsumeResource", "playerRequireAmmunition", "gmRequireAmmunition"]
+        settings: ["checkTwoHanded", "confirmAmmunition", "gmConfirmAmmunition", "consumeResource", "gmConsumeResource", "playerRequireAmmunition", "gmRequireAmmunition"]
       }
     ],
     getSettingsForChoice(value) {
@@ -575,7 +573,7 @@ export const WIZARD_STEPS = [
     description: "midi-qol-setup-wizard.Steps.CheckHits.Description",
     choices: [],
     hideCustomChoice: true,
-    inlineSettings: ["autoCheckHit", "doReactions", "gmDoReactions", "checkFlanking", "coverCalculation"],
+    inlineSettings: ["autoCheckHit", "doReactions", "gmDoReactions", "checkFlanking", "flankingBonus", "coverCalculation"],
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.ActiveDefence",
@@ -599,6 +597,7 @@ export const WIZARD_STEPS = [
         doReactions: "all",
         gmDoReactions: "all",
         checkFlanking: "off",
+        flankingBonus: "advantage",
         coverCalculation: "none",
         attackPerTarget: false,
         activeDefence: false
@@ -756,7 +755,7 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.HouseRules",
-        settings: ["optionalCritRule", "criticalNat20", "criticalSaves", "incapacitated", "distanceIncludesHeight", "challengeModeArmor"]
+        settings: ["optionalCritRule", "criticalNat20", "criticalSaves", "incapacitated", "distanceMeasurement", "distanceIncludesHeight", "challengeModeArmor"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.SummonsTransformations",
