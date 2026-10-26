@@ -14,12 +14,11 @@
 --}}
 <div class="module-item {{statusClass}}" data-module-id="{{id}}">
   <div class="module-status {{#if canToggle}}clickable{{/if}}"
-       data-action="toggle-module"
-       {{#if canToggle}}data-tooltip="{{localize tooltip}}"{{/if}}>
+       {{#if canToggle}}data-action="toggleModule" role="button" tabindex="0" aria-label="{{localize tooltip}}" data-tooltip="{{localize tooltip}}"{{/if}}>
     <i class="{{statusIcon}}"></i>
   </div>
   <div class="module-info">
-    <span class="module-name">{{name}}{{#if recommended}}<i class="fas fa-star recommended-icon" data-tooltip="{{localize "midi-qol-setup-wizard.Modules.RecommendedHint"}}"></i>{{/if}}</span>
+    <span class="module-name">{{name}}{{#if stronglyRecommended}}<i class="fas fa-star recommended-icon strongly" data-tooltip="{{localize "midi-qol-setup-wizard.Modules.StronglyRecommendedHint"}}"></i>{{else if recommended}}<i class="fas fa-star recommended-icon" data-tooltip="{{localize "midi-qol-setup-wizard.Modules.RecommendedHint"}}"></i>{{/if}}</span>
     <span class="module-description">{{description}}</span>
   </div>
   <div class="module-badge">

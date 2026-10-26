@@ -9,7 +9,7 @@
   <h3 class="secondary-choices-title">{{secondaryChoices.title}}</h3>
   <div class="secondary-choices-list">
     {{#each secondaryChoices.choices}}
-    <div class="wizard-secondary-choice {{#if selected}}selected{{/if}}" data-value="{{value}}">
+    <div class="wizard-secondary-choice {{#if selected}}selected{{/if}}" data-action="chooseSecondary" data-value="{{value}}" role="radio" tabindex="0" aria-checked="{{#if selected}}true{{else}}false{{/if}}">
       <div class="choice-radio">
         <i class="{{#if selected}}fas fa-circle-dot{{else}}far fa-circle{{/if}}"></i>
       </div>

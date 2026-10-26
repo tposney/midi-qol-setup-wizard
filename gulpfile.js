@@ -56,7 +56,8 @@ function compressDistribution() {
     "scripts/**/*",
     "styles/**/*",
     "templates/**/*",
-    "lang/**/*"
+    "lang/**/*",
+    "tours/**/*"
   ];
 
   return gulp.series(

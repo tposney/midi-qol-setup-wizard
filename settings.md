@@ -17,7 +17,7 @@ Top-level dropdown that sets overall automation level.
 ### Full Automation
 ```
 autoRollAttack: true
-autoFastForward: ["attack", "damage", "check", "save", "skill", "tool"]
+autoFastForward: ["attack", "damage"]
 autoRollDamage: "onHit"
 confirmAttackDamage: "none"
 gmAutoAttack: true
@@ -71,6 +71,9 @@ recordAOO: "none"
 ```
 
 *Note: If CPR (Cauldron of Plentiful Resources) is active, `autoRollDamage` and `gmAutoDamage` are set to "onHit" instead of "none" for compatibility.*
+*CPR also changes Semi's `confirmAttackDamage: "gmOnly"` to `"none"`.*
+
+*Settings a midi version doesn't have are skipped (not shown, matched or written): `addChatDamageButtons` on dnd5e 6; *Targets you can see* and *dnd5e cover status only* before midi 14.6.4 / 14.0.16.*
 
 ### Profile Dropdowns
 
@@ -80,8 +83,8 @@ The Profile tab has dropdowns that control groups of settings. Some delegate to 
 
 | State | Settings |
 |-------|----------|
-| None | `autoRollAttack: false`, `autoFastForward: []`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoFastForward: []`, `gmAutoDamage: "none"*` |
-| Enabled | `autoRollAttack: true`, `autoFastForward: ["attack", "damage"]`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoFastForward: ["attack", "damage"]`, `gmAutoDamage: "onHit"` |
+| None | `autoRollAttack: false`, `autoRollDamage: "none"*`, `gmAutoAttack: false`, `gmAutoDamage: "none"*` (fast forward unchanged) |
+| Enabled | `autoRollAttack: true`, `autoRollDamage: "onHit"`, `gmAutoAttack: true`, `gmAutoDamage: "onHit"` (fast forward unchanged) |
 
 *CPR compatibility: "none" becomes "onHit" when CPR is active.
 
@@ -97,8 +100,7 @@ The Profile tab has dropdowns that control groups of settings. Some delegate to 
 
 | Value | Settings |
 |-------|----------|
-| all/whisper/gmOnly | `autoCheckHit: <value>`, `doReactions: "all"`, `gmDoReactions: "all"`, `checkFlanking: "midiFlanking"`, `coverCalculation: <first active cover module or "none">` |
-| none | `autoCheckHit: "none"`, `doReactions: "none"`, `gmDoReactions: "none"`, `checkFlanking: "off"`, `coverCalculation: "none"` |
+| any | `autoCheckHit: <value>` (reactions, flanking and cover are set on the Check Hits step) |
 
 #### Check Saves (Multi-option, syncs to Saves step)
 
@@ -130,10 +132,12 @@ Controls visibility of roll information to players.
 
 ### Full Display
 ```
-hideRollDetails: "none"
+gmAttackDisplay: "full"
+gmDamageDisplay: "full"
+gmAttackDsn: "show"
+gmDamageDsn: "show"
 dnd5e.attackRollVisibility: "all"
 mergeCardCondensed: false
-ghostRolls: false
 highlightSuccess: true
 coloredBorders: "borderNamesText"
 displayBonusRolls: true
@@ -146,10 +150,12 @@ criticalDamageGM: "default"
 
 ### Limited Display
 ```
-hideRollDetails: "hitDamage"
+gmAttackDisplay: "hitMiss"
+gmDamageDisplay: "totalOnly"
+gmAttackDsn: "ghost"
+gmDamageDsn: "ghost"
 dnd5e.attackRollVisibility: "hideAC"
 mergeCardCondensed: false
-ghostRolls: true
 highlightSuccess: true
 coloredBorders: "none"
 displayBonusRolls: false
@@ -162,10 +168,12 @@ criticalDamageGM: "default"
 
 ### Minimal Display
 ```
-hideRollDetails: "all"
+gmAttackDisplay: "hidden"
+gmDamageDisplay: "hidden"
+gmAttackDsn: "ghost"
+gmDamageDsn: "ghost"
 dnd5e.attackRollVisibility: "none"
 mergeCardCondensed: true
-ghostRolls: true
 highlightSuccess: false
 coloredBorders: "none"
 displayBonusRolls: false
@@ -225,9 +233,6 @@ This step uses inline settings (no top-level choices). Default values:
 
 ```
 autoCheckHit: "all"
-dnd5e.attackRollVisibility: "all"
-highlightSuccess: true
-coloredBorders: "borderNamesText"
 doReactions: "all"
 gmDoReactions: "all"
 checkFlanking: "off"
@@ -236,7 +241,9 @@ attackPerTarget: false
 activeDefence: false
 ```
 
-Inline settings on this step: `autoCheckHit`, `doReactions`, `gmDoReactions`, `checkFlanking`, `coverCalculation`
+Inline settings on this step: `autoCheckHit`, `doReactions`, `gmDoReactions`, `checkFlanking`, `flankingBonus`, `coverCalculation`
+
+`coverCalculation` also offers *dnd5e cover status only* (the Total Cover status makes a target untargetable) when midi supports it (14.6.4 / 14.0.16 and later).
 
 ---
 
@@ -248,7 +255,7 @@ Controls who rolls saving throws.
 
 ### Auto Roll Saves
 ```
-playerRollSaves: "auto"
+playerRollSaves: "nonePublic"
 rollNPCSaves: "auto"
 rollNPCLinkedSaves: "auto"
 dnd5e.challengeVisibility: "all"
@@ -364,7 +371,7 @@ concentrationIncapacitatedConditionCheck: false
 
 ## Step 9: Other Settings
 
-This step uses section-based settings (no top-level choices). All settings default to off/none.
+This step uses section-based settings (no top-level choices). It sets nothing by itself. When applying, the wizard turns on midi's *Optional Rules* if any rule midi reads through it (flanking, nearby foe/ally, invisible/hidden advantage, challenge-mode armour, the crit rules, active defence) is on.
 
 ### Range Settings
 - `checkRange` - Check weapon/spell range
@@ -376,6 +383,7 @@ This step uses section-based settings (no top-level choices). All settings defau
 - `invisAdvantage` - Invisible attackers have advantage
 - `hiddenAdvantage` - Hidden attackers have advantage
 - `invisVision` - How invisibility affects vision
+- `targetMustBeSeen` - Whether activities needing targets you can see are enforced, warn, or not checked (midi 14.6.4 / 14.0.16 and later; hidden otherwise)
 
 ### House Rules
 - `optionalCritRule` - Optional critical hit rules

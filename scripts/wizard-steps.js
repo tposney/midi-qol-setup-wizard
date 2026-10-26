@@ -1,8 +1,5 @@
 import { isCPRActive, applyCPRCompatibility } from "./cpr-compatibility.js";
 
-// Cover module IDs in priority order (matches Tab 2 display order)
-const COVER_MODULE_IDS = ["simplecover5e", "levelsautocover", "tokencover", "simbuls-cover-calculator"];
-
 // ============================================================================
 // Preset Constants - Settings for each choice value
 // ============================================================================
@@ -85,9 +82,9 @@ const PROFILE_PRESETS = {
  */
 const DISPLAY_BASE = { addChatDamageButtons: "gm", criticalDamage: "default", criticalDamageGM: "default" };
 const DISPLAY_PRESETS = {
-  full: { ...DISPLAY_BASE, hideRollDetails: "none", "dnd5e.attackRollVisibility": "all", mergeCardCondensed: false, ghostRolls: false, highlightSuccess: true, coloredBorders: "borderNamesText", displayBonusRolls: true, rollAlternate: "adv", highLightCriticalAttackOnly: false },
-  limited: { ...DISPLAY_BASE, hideRollDetails: "hitDamage", "dnd5e.attackRollVisibility": "hideAC", mergeCardCondensed: false, ghostRolls: true, highlightSuccess: true, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true },
-  minimal: { ...DISPLAY_BASE, hideRollDetails: "all", "dnd5e.attackRollVisibility": "none", mergeCardCondensed: true, ghostRolls: true, highlightSuccess: false, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true }
+  full: { ...DISPLAY_BASE, gmAttackDisplay: "full", gmDamageDisplay: "full", gmAttackDsn: "show", gmDamageDsn: "show", "dnd5e.attackRollVisibility": "all", mergeCardCondensed: false, highlightSuccess: true, coloredBorders: "borderNamesText", displayBonusRolls: true, rollAlternate: "adv", highLightCriticalAttackOnly: false },
+  limited: { ...DISPLAY_BASE, gmAttackDisplay: "hitMiss", gmDamageDisplay: "totalOnly", gmAttackDsn: "ghost", gmDamageDsn: "ghost", "dnd5e.attackRollVisibility": "hideAC", mergeCardCondensed: false, highlightSuccess: true, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true },
+  minimal: { ...DISPLAY_BASE, gmAttackDisplay: "hidden", gmDamageDisplay: "hidden", gmAttackDsn: "ghost", gmDamageDsn: "ghost", "dnd5e.attackRollVisibility": "none", mergeCardCondensed: true, highlightSuccess: false, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true }
 };
 
 /**
@@ -161,9 +158,9 @@ const TARGET_CONFIRMATION_PRESETS = {
 /**
  * Saves step presets (Step 6)
  */
-const SAVES_BASE = { rollNPCSaves: "auto", rollNPCLinkedSaves: "auto", displaySaveAdvantage: true };
+const SAVES_BASE = { rollNPCSaves: "auto", rollNPCLinkedSaves: "auto" };
 const SAVES_PRESETS = {
-  auto: { ...SAVES_BASE, playerRollSaves: "auto", "dnd5e.challengeVisibility": "all" },
+  auto: { ...SAVES_BASE, playerRollSaves: "nonePublic", "dnd5e.challengeVisibility": "all" },
   gm: { ...SAVES_BASE, playerRollSaves: "none", "dnd5e.challengeVisibility": "none" },
   player: { ...SAVES_BASE, playerRollSaves: "noneDialogPrivate", "dnd5e.challengeVisibility": "all" }
 };
@@ -211,26 +208,15 @@ const CONCENTRATION_PRESETS = {
 
 // ============================================================================
 
-/**
- * Check if a cover module is active
- * @param {string} moduleId - The module ID to check
- * @returns {boolean} True if the module is active
- */
-function isCoverModuleActive(moduleId) {
-  if (moduleId === "none") return true;
-  return game.modules.get(moduleId)?.active ?? false;
+/** Compare two setting values, handling arrays by value rather than reference */
+export function settingValuesEqual(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+  return a === b;
 }
 
-/**
- * Get the first active cover module from the priority list
- * @returns {string} The first active cover module ID, or "none" if none are active
- */
-function getFirstActiveCoverModule() {
-  for (const moduleId of COVER_MODULE_IDS) {
-    if (isCoverModuleActive(moduleId)) return moduleId;
-  }
-  return "none";
-}
+const matchesAll = (settings, expected) => Object.entries(expected).every(([key, value]) => settingValuesEqual(settings[key], value));
 
 /**
  * Factory function to create a profile dropdown with none/enabled/custom states
@@ -245,48 +231,18 @@ function getFirstActiveCoverModule() {
  * @param {Function} [config.isEnabledOverride] - Custom function to check if settings match enabled state
  * @returns {Object} Profile dropdown definition
  */
-/** Compare two setting values, handling arrays by value rather than reference */
-function settingValuesEqual(a, b) {
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((v, i) => v === b[i]);
-  }
-  return a === b;
-}
-
 function createProfileDropdown({ id, label, description, targetStep, settings, noneSettingsOverride, enabledSettingsOverride, isEnabledOverride }) {
+  const noneSettings = noneSettingsOverride || (() => Object.fromEntries(Object.entries(settings).map(([key, [noneValue]]) => [key, noneValue])));
+  const enabledSettings = enabledSettingsOverride || (() => Object.fromEntries(Object.entries(settings).map(([key, [, enabledValue]]) => [key, enabledValue])));
   return {
     id,
     label,
     description,
     targetStep,
-    noneSettings: noneSettingsOverride || (() => {
-      const result = {};
-      for (const [key, [noneValue]] of Object.entries(settings)) {
-        result[key] = noneValue;
-      }
-      return result;
-    }),
-    enabledSettings: enabledSettingsOverride || (() => {
-      const result = {};
-      for (const [key, [, enabledValue]] of Object.entries(settings)) {
-        result[key] = enabledValue;
-      }
-      return result;
-    }),
-    isNone: (s) => {
-      // Check if all settings match their none values
-      for (const [key, [noneValue]] of Object.entries(settings)) {
-        if (!settingValuesEqual(s[key], noneValue)) return false;
-      }
-      return true;
-    },
-    isEnabled: isEnabledOverride || ((s) => {
-      // Check if all settings match their enabled values
-      for (const [key, [, enabledValue]] of Object.entries(settings)) {
-        if (!settingValuesEqual(s[key], enabledValue)) return false;
-      }
-      return true;
-    })
+    noneSettings,
+    enabledSettings,
+    isNone: s => matchesAll(s, noneSettings()),
+    isEnabled: isEnabledOverride || (s => matchesAll(s, enabledSettings()))
   };
 }
 
@@ -379,17 +335,9 @@ export const WIZARD_STEPS = [
           { value: "gmOnly", label: "midi-qol.autoCheckHitOptions.gmOnly", hint: "midi-qol.autoCheckHitOptions.expandedHints.gmOnly" },
           { value: "none", label: "midi-qol.autoCheckHitOptions.none", hint: "midi-qol.autoCheckHitOptions.expandedHints.none" }
         ],
-        // Returns settings for a given dropdown value
-        // If anything but "none" is selected, enable reactions/flanking/cover
+        // Reactions, flanking and cover are set on the Check Hits step, not tied to hit checking
         getSettingsForValue(value) {
-          const isEnabled = value !== "none";
-          return {
-            autoCheckHit: value,
-            doReactions: isEnabled ? "all" : "none",
-            gmDoReactions: isEnabled ? "all" : "none",
-            checkFlanking: isEnabled ? "midiFlanking" : "off",
-            coverCalculation: isEnabled ? getFirstActiveCoverModule() : "none"
-          };
+          return { autoCheckHit: value };
         },
         // Determines which dropdown value matches current settings
         getCurrentValue(settings) {
@@ -446,8 +394,8 @@ export const WIZARD_STEPS = [
           if (autoApplyDamage === "yesCard") return "auto";
           if (autoApplyDamage === "yesCardNPC") return "autoNPC";
           if (autoApplyDamage === "noCard") return "card";
-          if (autoApplyDamage === "no") return "no";
-          return "card"; // default
+          if (autoApplyDamage === "none") return "no";
+          return "custom";
         }
       },
       createProfileDropdown({
@@ -502,7 +450,7 @@ export const WIZARD_STEPS = [
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.AttackRolls",
-        settings: ["hideRollDetails", "dnd5e.attackRollVisibility", "mergeCardCondensed", "ghostRolls", "rollAlternate", "highLightCriticalAttackOnly"]
+        settings: ["dnd5e.attackRollVisibility", "mergeCardCondensed", "rollAlternate", "highLightCriticalAttackOnly"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageRolls",
@@ -514,15 +462,15 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.ChatCardDisplay",
-        settings: ["collapsibleTargets", "displayProperties", "showItemDetails", "usePlayerPortrait", "useTokenNames"]
+        settings: ["collapsibleTargets", "displayProperties", "showItemDetails", "usePlayerPortrait", "useTokenNames", "removeButtons"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.GMDisplay",
-        settings: ["gmAttackDamageCards", "gmHide3dDice", "gmRemoveButtons", "removeButtons"]
+        settings: ["gmAttackDisplay", "gmAttackDsn", "gmDamageDisplay", "gmDamageDsn", "gmAttackDamageCards", "gmRemoveButtons"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.DiceDisplay",
-        settings: ["showDSN", "showFastForward"]
+        settings: ["showFastForward"]
       }
     ],
     getSettingsForChoice(value) {
@@ -591,9 +539,6 @@ export const WIZARD_STEPS = [
     getSettingsForChoice() {
       return {
         autoCheckHit: "all",
-        "dnd5e.attackRollVisibility": "all",
-        highlightSuccess: true,
-        coloredBorders: "borderNamesText",
         doReactions: "all",
         gmDoReactions: "all",
         checkFlanking: "off",
@@ -648,7 +593,7 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.SaveDisplay",
-        settings: ["dnd5e.challengeVisibility", "displaySaveAdvantage"]
+        settings: ["dnd5e.challengeVisibility"]
       }
     ],
     getSettingsForChoice(value) {
@@ -751,7 +696,7 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.Visibility",
-        settings: ["invisAdvantage", "hiddenAdvantage", "invisVision"]
+        settings: ["invisAdvantage", "hiddenAdvantage", "invisVision", "targetMustBeSeen"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.HouseRules",
@@ -765,11 +710,6 @@ export const WIZARD_STEPS = [
         title: "midi-qol-setup-wizard.DetailedSection.WorkflowTiming",
         settings: ["waitForDamageApplication"]
       }
-    ],
-    getSettingsForChoice() {
-      return {
-        optionalRulesEnabled: false
-      };
-    }
+    ]
   }
 ];

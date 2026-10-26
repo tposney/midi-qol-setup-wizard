@@ -1,17 +1,19 @@
+import { isDnd5e6 } from "./setting-definitions.js";
+
 /**
  * Module definitions for the modules tab
  * minVersion is the minimum version required for midi-qol compatibility
+ * recommended: true, or "strongly"; available(): false hides the module
  */
 export const MODULE_DEFINITIONS = {
   required: [
-    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "13.0.43" },
+    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "14.0.0" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib", minVersion: "0.0" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
-    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "13.0.19" }
+    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "14.0.0" }
   ],
   featureSupport: [
     { id: "chatlog-prune", name: "Chat Log Prune", description: "midi-qol-setup-wizard.Modules.chatlog-prune", minVersion: "1.0.1", recommended: true },
-    { id: "times-up", name: "Times Up", description: "midi-qol-setup-wizard.Modules.times-up", minVersion: "13.0.0", recommended: true },
     { id: "ActiveAuras", name: "Active Auras", description: "midi-qol-setup-wizard.Modules.ActiveAuras", minVersion: "0.4.13", exclusive: "aura" },
     { id: "macro-autocomplete", name: "Macro Auto Complete", description: "midi-qol-setup-wizard.Modules.macro-autocomplete", minVersion: "1.0.0" },  
     { id: "auraeffects", name: "Aura Effects", description: "midi-qol-setup-wizard.Modules.auraeffects", minVersion: "1.3.4", exclusive: "aura", recommended: true },
@@ -23,6 +25,7 @@ export const MODULE_DEFINITIONS = {
     { id: "tidy5e-sheet", name: "Tidy 5e Sheet", description: "midi-qol-setup-wizard.Modules.tidy5e-sheet", minVersion: "10.0.0" }
   ],
   automationLibraries: [
+    { id: "cat", name: "Coven's Automation Toolkit", description: "midi-qol-setup-wizard.Modules.cat", minVersion: "0.1.2", recommended: "strongly", available: isDnd5e6 },
     { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "1.3.0" },
     { id: "ddb-importer", name: "D&D Beyond Importer", description: "midi-qol-setup-wizard.Modules.ddb-importer", minVersion: "0.0" },
     { id: "gambits-premades", name: "Gambit's Premades", description: "midi-qol-setup-wizard.Modules.gambits-premades", minVersion: "2.0.1" },

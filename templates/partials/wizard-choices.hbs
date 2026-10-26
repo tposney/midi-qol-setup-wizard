@@ -17,7 +17,7 @@
   {{#unless hideCustomChoice}}
   {{#if hasCustomizations}}
   <div class="wizard-customizations-indicator">
-    <button type="button" class="wizard-show-customizations">
+    <button type="button" class="wizard-show-customizations" data-action="showCustomizations">
       <i class="fas fa-sliders"></i>
       <span>{{localize "midi-qol-setup-wizard.ShowCustomizations"}}</span>
       <span class="customizations-count">({{customizations.length}})</span>

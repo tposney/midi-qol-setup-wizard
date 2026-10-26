@@ -2,6 +2,29 @@
 
 ## v1.0.2
 
+- Requires Foundry 14 and midi-qol 14 (Foundry 13 support dropped)
+- Wizard event handling uses ApplicationV2 actions and form change handling
+- dnd5e 6: Coven's Automation Toolkit (CAT) listed as strongly recommended (automation libraries)
+
+### Fixes
+- Choosing a profile no longer turns midi's optional rules off; applying turns them on when the wizard turns on a rule midi gates on them (flanking, nearby foe, …)
+- Choosing a profile no longer blanks the settings it doesn't preset
+- Roll display presets set midi's current GM display settings (attack/damage display and Dice So Nice); the removed `hideRollDetails`, `ghostRolls`, `gmHide3dDice` and `showDSN` are gone
+- The hit checking preset no longer overwrites the roll display choice; the Check Hits dropdown only sets hit checking
+- Saves "Auto-Roll All" uses a valid midi value (`nonePublic`); `displayBonusRolls` is written to midi's optional rules
+- The damage dropdown recognises "No Damage Application" and shows Custom for other values
+- Apply writes only the settings that changed (and Target Confirmation, which could not be saved on its own); later edits in the same session are protected again, and a midi settings change elsewhere no longer wipes unsaved edits
+- Settings midi no longer has are removed (`displaySaveAdvantage`, the `centerLevels` walls option, Times Up) or hidden on dnd5e 6 (`addChatDamageButtons`)
+- Setting labels that showed raw keys use midi's labels
+- The wizard opens once on first load whether or not settings are applied; declining the module reload keeps the module toggles right, and activating a required module offers the reload
+- The tour is in the release zip, skips steps whose element is missing and undoes its demo change
+- Theme colours that didn't exist; the confirmation table in dark mode; one scroll area; keyboard access and labels for choices and controls; untranslated strings; Prev/Next no longer wrap around
+- `module.json` requires midi-qol
+
+### Midi settings
+- Cover calculation offers *dnd5e cover status only* when midi supports it (14.6.4 / 14.0.16 and later)
+- Rules step, Visibility: added *Targets you can see* (midi 14.6.4 / 14.0.16 and later; hidden with older midi)
+
 ### Confirmation Dialog
 - Added a confirmation dialog before applying settings that shows a table of all changes (current value → new value)
 

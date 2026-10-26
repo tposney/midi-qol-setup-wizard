@@ -28,6 +28,7 @@ build:
     - cp -r styles $PACKAGE_NAME/
     - cp -r templates $PACKAGE_NAME/
     - cp -r lang $PACKAGE_NAME/
+    - cp -r tours $PACKAGE_NAME/
     - zip -r package/$PACKAGE_NAME.zip $PACKAGE_NAME
     - cp module.json package/module.json
     - rm -rf $PACKAGE_NAME

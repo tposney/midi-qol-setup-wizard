@@ -7,7 +7,7 @@
   - hintKey: (optional) localization key for section hint text
   - modules: array of module items (with pre-computed display properties)
 --}}
-<div class="wizard-modules-section">
+<div class="wizard-modules-section{{#if required}} required{{/if}}">
   <h3 class="modules-section-title">
     <i class="{{icon}}"></i>
     {{localize titleKey}}

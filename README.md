@@ -1,6 +1,6 @@
 # Midi QOL Setup Wizard
 
-![](https://img.shields.io/badge/Foundry-v13-informational)
+![](https://img.shields.io/badge/Foundry-v14-informational)
 ![](https://img.shields.io/badge/Dnd5e-v5.2.4+-informational)
 ![Forge Installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fmidi-qol-setup-wizard&colorB=4aa94a)
 
@@ -13,7 +13,7 @@ A step-by-step configuration wizard for [midi-qol](https://gitlab.com/tposney/mi
 
 ## Requirements
 
-- Foundry VTT v13+
+- Foundry VTT v14+ (midi-qol 14.x)
 - midi-qol module installed
 
 ## Installation
@@ -28,13 +28,13 @@ Or search for "Midi QOL Setup Wizard" in the Foundry module browser.
 ## Usage
 
 1. Enable the module in your world
-2. The wizard will automatically open when foundry loads after isntallation.
-3. You can also manually open it via the "Launch Setup Wizard" button in midi-qol-settings-wizard settings
+2. The wizard will automatically open when foundry loads after installation.
+3. You can also manually open it via the "Launch Setup Wizard" button in the Midi QOL Setup Wizard module settings
 
 The wizard walks through the following steps:
 
 ### Step 1: Installed Modules
-Displays the status of recommended companion modules for midi-qol (DAE, Times-Up, etc.).
+Displays the status of recommended companion modules for midi-qol (DAE, Chat Log Prune, etc.).
 
 ### Step 2: Automation Profile
 Choose your overall automation level:
@@ -42,7 +42,7 @@ Choose your overall automation level:
 - **Semi Automation** - Automated rolls with GM confirmation points
 - **Minimal Automation** - Manual control with midi-qol enhancements
 
-### Step 3: Roll Display
+### Step 3: Attack & Damage Display
 Controls what information players see:
 - **Full Display** - Players see all roll details and results
 - **Limited Display** - Some information hidden (AC, exact damage)

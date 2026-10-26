@@ -1,16 +1,17 @@
 /* Midi QoL Setup Wizard Styles */
 
+/* .midi-setup-wizard is the window content */
 .midi-setup-wizard {
   padding: 0;
   display: flex;
   flex-direction: column;
   max-height: 90vh;
-
-  .window-content {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+  overflow: hidden;
+  /* Wizard colours from Foundry's theme variables (v13/v14) */
+  --wizard-bg-option: var(--color-cool-5-25);
+  --wizard-bg-btn: var(--color-cool-5-50);
+  --wizard-bg-btn-hover: var(--color-cool-5-75);
+  --wizard-accent: var(--color-border-highlight);
 }
 
 /* Window header buttons */
@@ -20,7 +21,7 @@
   margin: 0 2px;
   padding: 0 8px;
   border: 1px solid var(--color-cool-5-50);
-  background: var(--color-cool-5-20);
+  background: var(--color-cool-5-25);
   color: var(--color-text-light-5);
   cursor: pointer;
   display: inline-flex;
@@ -33,7 +34,7 @@
 
   &:hover {
     color: var(--color-text-light-0);
-    background: var(--color-cool-5-40);
+    background: var(--color-cool-5-50);
     border-color: var(--color-cool-5-75);
   }
 
@@ -53,9 +54,8 @@
   flex-direction: column;
   gap: 1rem;
   padding: 1rem;
-  height: 100%;
-  overflow-y: auto;
-  background: var(--window-app-background, var(--background, Canvas));
+  flex: 1;
+  min-height: 0;
 
   button {
     display: inline-flex;
@@ -129,7 +129,7 @@
 
 .progress-bar {
   height: 6px;
-  background: var(--color-bg-option);
+  background: var(--wizard-bg-option);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -148,7 +148,7 @@
 .wizard-secondary-choices,
 .wizard-detailed,
 .wizard-modules-section {
-  background: var(--color-bg-option);
+  background: var(--wizard-bg-option);
   border-radius: 8px;
   border: 1px solid var(--color-border-light-tertiary);
 }
@@ -206,10 +206,6 @@
 
 .wizard-detailed {
   padding: 1rem;
-  min-height: 150px;
-  max-height: none;
-  overflow-y: auto;
-  flex: 1 1 auto;
 
   h3 {
     margin: 0 0 0.5rem 0;
@@ -235,7 +231,7 @@
   height: 28px;
   padding: 0;
   border: 1px solid var(--color-border-light-tertiary);
-  background: var(--color-bg-btn);
+  background: var(--wizard-bg-btn);
   color: var(--color-text-secondary);
   border-radius: 4px;
   cursor: pointer;
@@ -245,7 +241,7 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background: var(--color-bg-option);
+    background: var(--wizard-bg-option);
     color: var(--color-text-primary);
     border-color: var(--color-border-highlight);
   }
@@ -256,7 +252,7 @@
 .wizard-profile-dropdown-row {
   padding: 0.5rem;
   border-radius: 4px;
-  &:hover { background: var(--color-bg-btn); }
+  &:hover { background: var(--wizard-bg-btn); }
 }
 
 .wizard-profile-dropdown-row.differs-from-profile {
@@ -346,7 +342,7 @@
   &:last-child { margin-bottom: 0; }
   &:hover {
     border-color: var(--color-border-highlight);
-    background: var(--color-bg-option);
+    background: var(--wizard-bg-option);
   }
 
   &.selected {
@@ -427,7 +423,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: var(--color-bg-option);
+  background: var(--wizard-bg-option);
   border-radius: 4px;
 
   .customization-label { font-weight: 500; }
@@ -438,8 +434,8 @@
   .customization-revert {
     margin-left: auto;
     padding: 0.25rem 0.5rem;
-    background: var(--color-bg-btn);
-    border: 1px solid var(--color-border-light);
+    background: var(--wizard-bg-btn);
+    border: 1px solid var(--color-border-light-tertiary);
     border-radius: 3px;
     cursor: pointer;
     font-size: 0.8rem;
@@ -447,7 +443,7 @@
     transition: all 0.15s ease;
 
     &:hover {
-      background: var(--color-bg-btn-hover, var(--color-warm-2));
+      background: var(--wizard-bg-btn-hover);
       color: var(--color-text-primary);
       border-color: var(--color-border-highlight);
     }
@@ -465,7 +461,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
   transition: background 0.2s ease;
-  &:hover { background: var(--color-bg-btn); }
+  &:hover { background: var(--wizard-bg-btn); }
 }
 
 .wizard-checkbox-option-label,
@@ -582,8 +578,8 @@
 
 .wizard-detailed-toggle,
 .wizard-prev {
-  background: var(--color-bg-option);
-  &:hover { background: var(--color-bg-btn); }
+  background: var(--wizard-bg-option);
+  &:hover { background: var(--wizard-bg-btn); }
 }
 
 .wizard-detailed-toggle {
@@ -604,9 +600,6 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
 }
 
 /* Alert boxes */
@@ -711,12 +704,10 @@
   &.inactive { opacity: 0.7; }
   &.active .module-status { color: var(--color-level-success); }
   &.inactive .module-status { color: var(--color-text-secondary); }
-  &.outdated .module-status,
-  &.pending-deactivation .module-status { color: var(--color-level-warning); }
-  &.pending-activation .module-status { color: var(--color-primary); }
+  &.outdated .module-status { color: var(--color-level-warning); }
 }
 
-.wizard-modules-section:first-of-type .module-item.inactive .module-status {
+.wizard-modules-section.required .module-item.inactive .module-status {
   color: var(--color-level-error);
 }
 
@@ -727,7 +718,7 @@
   &.clickable {
     cursor: pointer;
     transition: transform 0.15s ease, color 0.15s ease;
-    &:hover { transform: scale(1.2); color: var(--color-primary); }
+    &:hover { transform: scale(1.2); color: var(--wizard-accent); }
   }
 }
 
@@ -736,6 +727,7 @@
   font-size: 0.75rem;
   color: var(--color-level-warning);
   vertical-align: middle;
+  &.strongly { color: var(--color-level-error); }
 }
 
 .module-description {
@@ -770,4 +762,25 @@
       color: var(--color-text-secondary);
     }
   }
+}
+
+/* Apply confirmation dialog */
+.confirm-apply-changes {
+  max-height: 50vh;
+}
+
+.changes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+
+  th, td {
+    padding: 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border-light-tertiary);
+  }
+  th { font-weight: bold; }
+  .setting-name, .new-value { font-weight: 500; color: var(--color-text-primary); }
+  .old-value, .arrow { color: var(--color-text-secondary); }
+  .arrow { text-align: center; width: 20px; }
 }

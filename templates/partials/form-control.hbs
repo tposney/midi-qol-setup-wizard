@@ -12,15 +12,15 @@
              or {value: {label: localizationKey, hint: tooltipKey}} for hover tooltips
 --}}
 {{#if (eq type "boolean")}}
-<input type="checkbox" class="{{controlClass}}" data-setting="{{key}}" {{checked checked}}>
+<input type="checkbox" class="{{controlClass}}" data-setting="{{key}}" aria-label="{{label}}" {{checked checked}}>
 {{else if (eq type "multi-select")}}
-<multi-select class="{{controlClass}}" data-setting="{{key}}">
+<multi-select class="{{controlClass}}" data-setting="{{key}}" aria-label="{{label}}">
   {{midiSelectOptions options selected=currentValue localize=true}}
 </multi-select>
 {{else if (eq type "select")}}
-<select class="{{controlClass}}" data-setting="{{key}}">
+<select class="{{controlClass}}" data-setting="{{key}}" aria-label="{{label}}">
   {{midiSelectOptions options selected=currentValue localize=true}}
 </select>
 {{else if (eq type "number")}}
-<input type="number" class="{{controlClass}}" data-setting="{{key}}" value="{{currentValue}}">
+<input type="number" class="{{controlClass}}" data-setting="{{key}}" aria-label="{{label}}" value="{{currentValue}}">
 {{/if}}

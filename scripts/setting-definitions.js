@@ -18,11 +18,20 @@ function keysToOptions(prefix, keys) {
   }]));
 }
 
+/** dnd5e 6 or later (midi's dnd6 line) */
+export const isDnd5e6 = () => !foundry.utils.isNewerVersion("6.0.0", game.system.version);
+
+/**
+ * Definition flags:
+ * - available(): false hides the setting (not read, shown or written) where midi doesn't have it
+ * - optionAvailable: { value: () => boolean } hides individual options the same way
+ * - requiresOptionalRules: midi only applies it when optional rules are enabled (checkRule); offValue is its "off" number
+ */
 export const SETTING_DEFINITIONS = {
   // ============================================
   // Player Settings
   // ============================================
-  autoRollAttack: { type: "boolean", label: "midi-qol.AutoRollAttack.Name" },
+  autoRollAttack: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixPlayer", label: "midi-qol.AutoRollAttack.Name" },
   autoFastForward: {
     type: "multi-select",
     label: "midi-qol-setup-wizard.PlayerFastForward",
@@ -37,6 +46,7 @@ export const SETTING_DEFINITIONS = {
   },
   autoRollDamage: {
     type: "select",
+    labelPrefix: "midi-qol-setup-wizard.PrefixPlayer",
     label: "midi-qol.AutoRollDamage.Name",
     options: keysToOptions("midi-qol.autoRollDamageOptions", ["none", "always", "saveOnly", "onHit"])
   },
@@ -53,7 +63,7 @@ export const SETTING_DEFINITIONS = {
   // ============================================
   // GM Settings
   // ============================================
-  gmAutoAttack: { type: "boolean", label: "midi-qol.AutoAttack.Name" },
+  gmAutoAttack: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixGM", label: "midi-qol.AutoAttack.Name" },
   gmAutoFastForward: {
     type: "multi-select",
     label: "midi-qol-setup-wizard.GMFastForward",
@@ -68,6 +78,7 @@ export const SETTING_DEFINITIONS = {
   },
   gmAutoDamage: {
     type: "select",
+    labelPrefix: "midi-qol-setup-wizard.PrefixGM",
     label: "midi-qol.AutoDamage.Name",
     options: keysToOptions("midi-qol.autoRollDamageOptions", ["none", "always", "saveOnly", "onHit"])
   },
@@ -91,11 +102,6 @@ export const SETTING_DEFINITIONS = {
     type: "select",
     label: "midi-qol.AverageDamage.Name",
     options: keysToOptions("midi-qol.AverageDamageOptions", ["none", "npc", "character", "all"])
-  },
-  rollOtherDamage: {
-    type: "select",
-    label: "midi-qol.RollOtherDamage.Name",
-    options: keysToOptions("midi-qol.RollOtherDamageOptions", ["none", "always", "condition", "ifSave"])
   },
   damageImmunities: {
     type: "select",
@@ -159,12 +165,25 @@ export const SETTING_DEFINITIONS = {
   // ============================================
   // Roll Display
   // ============================================
-  hideRollDetails: {
+  gmAttackDisplay: {
     type: "select",
-    label: "midi-qol.HideRollDetails.Name",
-    options: keysToOptions("midi-qol.hideRollDetailsOptions", [
-      "none", "detailsDSN", "details", "d20Only", "hitDamage", "hitCriticalDamage", "attackTotalOnly", "d20AttackOnly", "all"
-    ])
+    label: "midi-qol.GMAttackDisplay.Name",
+    options: keysToOptions("midi-qol.gmAttackDisplayOptions", ["full", "hideFormula", "d20Only", "attackTotal", "hitMiss", "hitMissCrit", "hidden"])
+  },
+  gmDamageDisplay: {
+    type: "select",
+    label: "midi-qol.GMDamageDisplay.Name",
+    options: keysToOptions("midi-qol.gmDamageDisplayOptions", ["full", "totalOnly", "hidden"])
+  },
+  gmAttackDsn: {
+    type: "select",
+    label: "midi-qol.GMAttackDsn.Name",
+    options: keysToOptions("midi-qol.gmDsnDisplayOptions", ["show", "ghost", "none"])
+  },
+  gmDamageDsn: {
+    type: "select",
+    label: "midi-qol.GMDamageDsn.Name",
+    options: keysToOptions("midi-qol.gmDsnDisplayOptions", ["show", "ghost", "none"])
   },
   playerDamageCard: {
     type: "select",
@@ -180,34 +199,34 @@ export const SETTING_DEFINITIONS = {
   addChatDamageButtons: {
     type: "select",
     label: "midi-qol.AddChatDamageButtons.Name",
-    options: keysToOptions("midi-qol.AddChatDamageButtonsOptions", ["none", "gm", "pc", "both"])
+    options: keysToOptions("midi-qol.AddChatDamageButtonsOptions", ["none", "gm", "pc", "both"]),
+    // dnd5e 6 decides who sees its damage trays
+    available: () => !isDnd5e6()
   },
   rollAlternate: {
     type: "select",
     label: "midi-qol.RollAlternate.Name",
     options: keysToOptions("midi-qol.RollAlternateOptions", ["off", "formula", "adv", "formulaadv"])
   },
-  ghostRolls: { type: "boolean", label: "midi-qol.GhostRolls.Name" },
   highlightSuccess: { type: "boolean", label: "midi-qol.HighlightSuccess.Name" },
   mergeCardCondensed: { type: "boolean", label: "midi-qol.MergeCardCondensed.Name" },
-  displaySaveAdvantage: { type: "boolean", label: "midi-qol.DisplaySaveAdvantage.Name" },
-  displayBonusRolls: { type: "boolean", label: "midi-qol.DisplayBonusRolls.Name" },
+  displayBonusRolls: { type: "boolean", label: "midi-qol.DisplayBonusRolls.Name", isOptionalRule: true },
   highLightCriticalAttackOnly: { type: "boolean", label: "midi-qol.HighLightCriticalAttackOnly.Name" },
   collapsibleTargets: { type: "boolean", label: "midi-qol.CollapsibleTargets.Name" },
-  displayProperties: { type: "boolean", label: "midi-qol.DisplayProperties.Name" },
-  gmAttackDamageCards: { type: "boolean", label: "midi-qol.GMAttackDamageCards.Name" },
-  gmHide3dDice: { type: "boolean", label: "midi-qol.GMHide3dDice.Name" },
+  displayProperties: { type: "boolean", label: "midi-qol.DisplayItemProperties.Name" },
+  gmAttackDamageCards: { type: "boolean", label: "midi-qol.dummyCards.Name" },
   gmRemoveButtons: {
     type: "select",
-    label: "midi-qol.GMRemoveButtons.Name",
+    labelPrefix: "midi-qol-setup-wizard.PrefixGM",
+    label: "midi-qol.RemoveButtons.Name",
     options: keysToOptions("midi-qol.removeButtonsOptions", ["off", "attack", "damage", "all", "everything"])
   },
   removeButtons: {
     type: "select",
+    labelPrefix: "midi-qol-setup-wizard.PrefixPlayer",
     label: "midi-qol.RemoveButtons.Name",
     options: keysToOptions("midi-qol.removeButtonsOptions", ["off", "attack", "damage", "all", "everything"])
   },
-  showDSN: { type: "boolean", label: "midi-qol.ShowDSN.Name" },
   showFastForward: { type: "boolean", label: "midi-qol.ShowFastForward.Name" },
   showItemDetails: {
     type: "select",
@@ -217,7 +236,6 @@ export const SETTING_DEFINITIONS = {
   usePlayerPortrait: { type: "boolean", label: "midi-qol.UsePlayerPortrait.Name" },
   useTokenNames: { type: "boolean", label: "midi-qol.UseTokenNames.Name" },
   attackPerTarget: { type: "boolean", label: "midi-qol.AttackPerTarget.Name" },
-  mergeCardMulti: { type: "boolean", label: "midi-qol.MergeCardMulti.Name" },
   confirmAttackDamage: {
     type: "select",
     label: "midi-qol.ConfirmAttackDamage.Name",
@@ -257,7 +275,6 @@ export const SETTING_DEFINITIONS = {
   // Ammunition & Resources
   // ============================================
   checkTwoHanded: { type: "boolean", label: "midi-qol.CheckTwoHanded.Name" },
-  chooseAmmunition: { type: "boolean", label: "midi-qol-setup-wizard.ChooseAmmunition" },
   confirmAmmunition: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixPlayer", label: "midi-qol.ConfirmAmmunition.Name" },
   gmConfirmAmmunition: { type: "boolean", labelPrefix: "midi-qol-setup-wizard.PrefixGM", label: "midi-qol.ConfirmAmmunition.Name" },
   consumeResource: {
@@ -385,7 +402,8 @@ export const SETTING_DEFINITIONS = {
     options: keysToOptions("midi-qol.CheckFlankingOptions", [
       "off", "advonly", "ceonly", "midiFlanking", "ceflanked", "midiFlanked", "ceflankedNoconga", "midiFlankedNoConga"
     ]),
-    isOptionalRule: true
+    isOptionalRule: true,
+    requiresOptionalRules: true
   },
   flankingBonus: {
     type: "select",
@@ -404,15 +422,18 @@ export const SETTING_DEFINITIONS = {
     type: "select",
     label: "midi-qol.CoverCalculation.Name",
     options: keysToOptions("midi-qol.CoverCalculationOptions", [
-      "none", "simbuls-cover-calculator", "simplecover5e", "levelsautocover", "tokencover"
+      "none", "dnd5eStatus", "simbuls-cover-calculator", "simplecover5e", "levelsautocover", "tokencover"
     ]),
+    // Options only midi versions that support them offer
+    optionAvailable: { dnd5eStatus: () => !!globalThis.MidiQOL?.totalCoverTargets },
     isOptionalRule: true
   },
   challengeModeArmor: {
     type: "select",
     label: "midi-qol.ChallengeModeArmor.Name",
     options: keysToOptions("midi-qol.ChallengeModeArmorOptions", ["none", "challenge", "scale", "scaleNoAR"]),
-    isOptionalRule: true
+    isOptionalRule: true,
+    requiresOptionalRules: true
   },
   checkRange: {
     type: "select",
@@ -420,13 +441,13 @@ export const SETTING_DEFINITIONS = {
     options: keysToOptions("midi-qol.CheckRangeOptions", ["none", "longfail", "longdisadv"]),
     isOptionalRule: true
   },
-  nearbyFoe: { type: "number", label: "midi-qol.NearbyFoe.Name", isOptionalRule: true },
-  nearbyAllyRanged: { type: "number", label: "midi-qol.NearbyAllyRanged.Name", isOptionalRule: true },
+  nearbyFoe: { type: "number", label: "midi-qol.NearbyFoe.Name", isOptionalRule: true, requiresOptionalRules: true },
+  nearbyAllyRanged: { type: "number", label: "midi-qol.NearbyAllyRanged.Name", isOptionalRule: true, requiresOptionalRules: true },
   wallsBlockRange: {
     type: "select",
     label: "midi-qol.WallsBlockRange.Name",
     options: keysToOptions("midi-qol.WallsBlockRangeOptionsNew", [
-      "none", "center", "centerLevels", "levelsautocover", "simbuls-cover-calculator", "tokencover", "simplecover5e"
+      "none", "center", "levelsautocover", "simbuls-cover-calculator", "tokencover", "simplecover5e"
     ]),
     isOptionalRule: true
   },
@@ -434,24 +455,34 @@ export const SETTING_DEFINITIONS = {
     type: "select",
     label: "midi-qol.InvisAdvantage.Name",
     options: keysToOptions("midi-qol.InvisAdvantageOptions", ["none", "RAW2014", "RAW2024", "vision"]),
-    isOptionalRule: true
+    isOptionalRule: true,
+    requiresOptionalRules: true
   },
   hiddenAdvantage: {
     type: "select",
     label: "midi-qol.HiddenAdvantage.Name",
     options: keysToOptions("midi-qol.HiddenAdvantageOptions", ["none", "effect", "perceptive"]),
-    isOptionalRule: true
+    isOptionalRule: true,
+    requiresOptionalRules: true
   },
   invisVision: { type: "boolean", label: "midi-qol.InvisVision.Name", isOptionalRule: true },
+  targetMustBeSeen: {
+    type: "select",
+    label: "midi-qol.TargetMustBeSeen.Name",
+    options: keysToOptions("midi-qol.TargetMustBeSeenOptions", ["nothing", "enforce", "warn"]),
+    // midi 14.6.4 / 14.0.16 and later
+    available: () => !!globalThis.MidiQOL?.unseenTargets,
+    isOptionalRule: true
+  },
   incapacitated: {
     type: "select",
     label: "midi-qol.Incapacitated.Name",
     options: keysToOptions("midi-qol.IncapacitatedOptions", ["nothing", "enforce", "warn"]),
     isOptionalRule: true
   },
-  optionalCritRule: { type: "number", label: "midi-qol.OptionalCritRule.Name", isOptionalRule: true },
-  criticalNat20: { type: "boolean", label: "midi-qol.CriticalNat20.Name", isOptionalRule: true },
-  criticalSaves: { type: "boolean", label: "midi-qol.CriticalSaves.Name", isOptionalRule: true },
+  optionalCritRule: { type: "number", label: "midi-qol.OptionalCritRule.Name", isOptionalRule: true, requiresOptionalRules: true, offValue: -1, default: -1 },
+  criticalNat20: { type: "boolean", label: "midi-qol.CriticalNat20.Name", isOptionalRule: true, requiresOptionalRules: true },
+  criticalSaves: { type: "boolean", label: "midi-qol.CriticalSaves.Name", isOptionalRule: true, requiresOptionalRules: true },
   distanceIncludesHeight: { type: "boolean", label: "midi-qol.DistanceIncludesHeight.Name", isOptionalRule: true },
   distanceMeasurement: {
     type: "select",
@@ -459,7 +490,7 @@ export const SETTING_DEFINITIONS = {
     options: keysToOptions("midi-qol.DistanceMeasurementOptions", ["default", "center", "perimeter"]),
     isOptionalRule: true
   },
-  activeDefence: { type: "boolean", label: "midi-qol.ActiveDefence.Name", isOptionalRule: true },
+  activeDefence: { type: "boolean", label: "midi-qol.ActiveDefence.Name", isOptionalRule: true, requiresOptionalRules: true },
 
   // ============================================
   // Summons & Transformations

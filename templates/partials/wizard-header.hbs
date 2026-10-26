@@ -12,7 +12,7 @@
   <div class="wizard-header-top">
     {{!-- Previous Button --}}
     <div class="wizard-nav-left">
-      <button type="button" class="wizard-prev">
+      <button type="button" class="wizard-prev" data-action="navigate" data-direction="-1" {{#if isFirstStep}}disabled{{/if}}>
         <i class="fas fa-chevron-left"></i>
         {{prevStepLabel}}
       </button>
@@ -20,7 +20,7 @@
 
     {{!-- Progress Indicator --}}
     <div class="wizard-progress">
-      <span class="progress-text">{{localize "midi-qol-setup-wizard.Step"}} {{currentStep}} / {{totalSteps}}</span>
+      <span class="progress-text" data-step="{{currentStep}}">{{localize "midi-qol-setup-wizard.StepOf" current=currentStep total=totalSteps}}</span>
       <div class="progress-bar">
         <div class="progress-fill" style="width: {{progressPercent}}%"></div>
       </div>
@@ -28,7 +28,7 @@
 
     {{!-- Next Button --}}
     <div class="wizard-nav-right">
-      <button type="button" class="wizard-next">
+      <button type="button" class="wizard-next" data-action="navigate" data-direction="1" {{#if isLastStep}}disabled{{/if}}>
         {{nextStepLabel}}
         <i class="fas fa-chevron-right"></i>
       </button>
