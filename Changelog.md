@@ -5,6 +5,7 @@
 - Requires Foundry 14 and midi-qol 14 (Foundry 13 support dropped)
 - Wizard event handling uses ApplicationV2 actions and form change handling
 - dnd5e 6: Coven's Automation Toolkit (CAT) listed as strongly recommended (automation libraries)
+- README: midi-qol link on GitHub (midi-qol moved there)
 
 ### Fixes
 - Choosing a profile no longer turns midi's optional rules off; applying turns them on when the wizard turns on a rule midi gates on them (flanking, nearby foe, …)
