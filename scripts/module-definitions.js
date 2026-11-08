@@ -2,7 +2,7 @@ import { isDnd5e6 } from "./setting-definitions.js";
 
 /**
  * Module definitions for the modules tab
- * minVersion is the minimum version required for midi-qol compatibility
+ * minVersion is the minimum version required for midi-qol compatibility (a function when it depends on the system version)
  * recommended: true, or "strongly"; available(): false hides the module
  */
 export const MODULE_DEFINITIONS = {
@@ -10,7 +10,7 @@ export const MODULE_DEFINITIONS = {
     { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "14.0.0" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib", minVersion: "0.0" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
-    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "14.0.0" }
+    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: () => isDnd5e6() ? "14.6.7" : "14.0.0" }
   ],
   featureSupport: [
     { id: "chatlog-prune", name: "Chat Log Prune", description: "midi-qol-setup-wizard.Modules.chatlog-prune", minVersion: "1.0.1", recommended: true },
@@ -26,7 +26,7 @@ export const MODULE_DEFINITIONS = {
   ],
   automationLibraries: [
     { id: "cat", name: "Coven's Automation Toolkit", description: "midi-qol-setup-wizard.Modules.cat", minVersion: "0.1.2", recommended: "strongly", available: isDnd5e6 },
-    { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "1.3.0" },
+    { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "2.0.0" },
     { id: "ddb-importer", name: "D&D Beyond Importer", description: "midi-qol-setup-wizard.Modules.ddb-importer", minVersion: "0.0" },
     { id: "gambits-premades", name: "Gambit's Premades", description: "midi-qol-setup-wizard.Modules.gambits-premades", minVersion: "2.0.1" },
     { id: "midi-item-showcase-community", name: "Midi Item Showcase", description: "midi-qol-setup-wizard.Modules.midi-item-showcase-community", minVersion: "1.5" },
@@ -39,7 +39,7 @@ export const MODULE_DEFINITIONS = {
   ],
   cover: [
     { id: "simplecover5e", name: "Simple Cover 5e", description: "midi-qol-setup-wizard.Modules.simplecover5e", minVersion: "1.3.1" },
-    { id: "levelsautocover", name: "Levels Auto Cover", description: "midi-qol-setup-wizard.Modules.levelsautocover", minVersion: "1.4" },
+    { id: "levelsautocover", name: "AutoCover", description: "midi-qol-setup-wizard.Modules.levelsautocover", minVersion: "5.0.1" },
     { id: "tokencover", name: "Alternative Token Cover", description: "midi-qol-setup-wizard.Modules.tokencover", minVersion: "0.6.0" }
   ],
   optional: [

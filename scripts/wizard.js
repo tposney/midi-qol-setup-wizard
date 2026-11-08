@@ -16,6 +16,8 @@ const MODULE_ID = "midi-qol-setup-wizard";
 
 /** The module lists shown, without modules that don't apply to this Foundry version */
 const shownModules = list => list.filter(mod => mod.available?.() !== false);
+// A module's minimum version may depend on the system version (a function)
+const minVersionOf = mod => (typeof mod.minVersion === "function" ? mod.minVersion() : mod.minVersion) || "0.0.0";
 
 /** Whether midi has this setting (definitions can hide settings a branch lacks) */
 const isAvailable = key => SETTING_DEFINITIONS[key]?.available?.() !== false;
@@ -109,7 +111,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!moduleData?.active) return false;
 
       // Check version if minVersion is specified
-      const minVersion = mod.minVersion || "0.0.0";
+      const minVersion = minVersionOf(mod);
       if (minVersion !== "0.0" && minVersion !== "0.0.0") {
         if (foundry.utils.isNewerVersion(minVersion, moduleData.version || "0.0.0")) {
           return false;
@@ -172,8 +174,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   static PARTS = {
     wizard: {
       template: "modules/midi-qol-setup-wizard/templates/wizard.hbs",
-      // Preserve scroll position during re-render for all scrollable containers
-      scrollable: [".wizard-container"]
+      // The part's root (.wizard-container) scrolls: "" keeps its position across re-renders
+      scrollable: [""]
     }
   };
 
@@ -833,7 +835,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       // Use effective state (considers pending changes) for display
       const active = this.#getEffectiveModuleState(mod.id);
       const installedVersion = moduleData?.version || "0.0.0";
-      const minVersion = mod.minVersion || "0.0.0";
+      const minVersion = minVersionOf(mod);
 
       let outdated = false;
       if (installed && minVersion !== "0.0" && minVersion !== "0.0.0") {
@@ -920,7 +922,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       allRequiredActive: MODULE_DEFINITIONS.required.every(mod => {
         const moduleData = game.modules.get(mod.id);
         if (!moduleData?.active) return false;
-        const minVersion = mod.minVersion || "0.0.0";
+        const minVersion = minVersionOf(mod);
         if (minVersion === "0.0" || minVersion === "0.0.0") return true;
         return !foundry.utils.isNewerVersion(minVersion, moduleData.version || "0.0.0");
       }),

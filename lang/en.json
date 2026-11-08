@@ -183,7 +183,7 @@
   "midi-qol-setup-wizard.Modules.epic-rolls-5e": "Enhanced roll cards with player roll prompts",
   "midi-qol-setup-wizard.Modules.flash-rolls-5e": "Fast inline roll prompts for saving throws",
   "midi-qol-setup-wizard.Modules.simplecover5e": "Simple and lightweight cover calculations",
-  "midi-qol-setup-wizard.Modules.levelsautocover": "Cover calculation with Levels 3D support",
+  "midi-qol-setup-wizard.Modules.levelsautocover": "Cover calculation, walls blocking and cover from area templates (Levels 3D aware). Version 5.0.1 or later",
   "midi-qol-setup-wizard.Modules.tokencover": "Alternative token-based cover calculations",
   "midi-qol-setup-wizard.Modules.levels": "3D map layers and elevation support",
   "midi-qol-setup-wizard.Modules.levelsvolumetrictemplates": "3D spell templates with elevation",
