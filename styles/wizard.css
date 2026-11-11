@@ -281,7 +281,8 @@
 .profile-dropdown-description,
 .checkbox-description,
 .module-description,
-.modules-section-hint {
+.modules-section-hint,
+.secondary-choices-hint {
   font-size: 0.8rem;
   color: var(--color-text-secondary);
 }
@@ -289,7 +290,8 @@
 .profile-dropdown-description,
 .checkbox-description { margin-top: 0.2rem; }
 
-.modules-section-hint {
+.modules-section-hint,
+.secondary-choices-hint {
   margin: -0.5rem 0 0.75rem 0;
   font-style: italic;
 }

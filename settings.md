@@ -73,8 +73,6 @@ recordAOO: "none"
 *Note: If CPR (Cauldron of Plentiful Resources) is active, `autoRollDamage` and `gmAutoDamage` are set to "onHit" instead of "none" for compatibility.*
 *CPR also changes Semi's `confirmAttackDamage: "gmOnly"` to `"none"`.*
 
-*Settings a midi version doesn't have are skipped (not shown, matched or written): `addChatDamageButtons` on dnd5e 6; *Targets you can see* and *dnd5e cover status only* before midi 14.6.4 / 14.0.16.*
-
 ### Profile Dropdowns
 
 The Profile tab has dropdowns that control groups of settings. Some delegate to downstream steps.
@@ -112,10 +110,10 @@ The Profile tab has dropdowns that control groups of settings. Some delegate to 
 
 | Value | Settings |
 |-------|----------|
-| auto | `autoApplyDamage: "yesCard"`, `playerDamageCard: "playerresults"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
-| autoNPC | `autoApplyDamage: "yesCardNPC"`, `playerDamageCard: "playerresults"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
-| card | `autoApplyDamage: "noCard"`, `playerDamageCard: "none"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
-| no | `autoApplyDamage: "none"`, `playerDamageCard: "none"`, `damageImmunities: "none"`, `playerCardDamageDifferent: false`, `addChatDamageButtons: "gm"` |
+| auto | `autoApplyDamage: "yesCard"`, `playerDamageCard: "playerresults"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false` |
+| autoNPC | `autoApplyDamage: "yesCardNPC"`, `playerDamageCard: "playerresults"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false` |
+| card | `autoApplyDamage: "noCard"`, `playerDamageCard: "none"`, `damageImmunities: "immunityPhysical"`, `playerCardDamageDifferent: false` |
+| no | `autoApplyDamage: "none"`, `playerDamageCard: "none"`, `damageImmunities: "none"`, `playerCardDamageDifferent: false` |
 
 #### Apply Effects (None/Enabled)
 
@@ -141,9 +139,8 @@ mergeCardCondensed: false
 highlightSuccess: true
 coloredBorders: "borderNamesText"
 displayBonusRolls: true
-rollAlternate: "adv"
+rollAlternate: "off"
 highLightCriticalAttackOnly: false
-addChatDamageButtons: "gm"
 criticalDamage: "default"
 criticalDamageGM: "default"
 ```
@@ -159,9 +156,8 @@ mergeCardCondensed: false
 highlightSuccess: true
 coloredBorders: "none"
 displayBonusRolls: false
-rollAlternate: "formulaadv"
+rollAlternate: "formula"
 highLightCriticalAttackOnly: true
-addChatDamageButtons: "gm"
 criticalDamage: "default"
 criticalDamageGM: "default"
 ```
@@ -177,9 +173,8 @@ mergeCardCondensed: true
 highlightSuccess: false
 coloredBorders: "none"
 displayBonusRolls: false
-rollAlternate: "formulaadv"
+rollAlternate: "formula"
 highLightCriticalAttackOnly: true
-addChatDamageButtons: "gm"
 criticalDamage: "default"
 criticalDamageGM: "default"
 ```
@@ -229,13 +224,14 @@ checkRange: "none"
 
 ## Step 5: Check Hits, Flanking & Cover
 
-This step uses inline settings (no top-level choices). Default values:
+This step uses inline settings (no top-level choices). Choosing a profile writes these values, then the profile's own `autoCheckHit`, `checkFlanking` and `coverCalculation` (so a profile resets reactions, the flanking bonus, attack per target and active defence):
 
 ```
 autoCheckHit: "all"
 doReactions: "all"
 gmDoReactions: "all"
 checkFlanking: "off"
+flankingBonus: "advantage"
 coverCalculation: "none"
 attackPerTarget: false
 activeDefence: false
@@ -243,7 +239,9 @@ activeDefence: false
 
 Inline settings on this step: `autoCheckHit`, `doReactions`, `gmDoReactions`, `checkFlanking`, `flankingBonus`, `coverCalculation`
 
-`coverCalculation` also offers *dnd5e cover status only* (the Total Cover status makes a target untargetable) when midi supports it (14.6.4 / 14.0.16 and later).
+`coverCalculation` also offers *dnd5e cover status only* (the Total Cover status makes a target untargetable).
+
+Detailed settings: `flankingRequiresVisibility` (Flanking), `activeDefence`, and the hit display settings.
 
 ---
 
@@ -259,7 +257,6 @@ playerRollSaves: "nonePublic"
 rollNPCSaves: "auto"
 rollNPCLinkedSaves: "auto"
 dnd5e.challengeVisibility: "all"
-displaySaveAdvantage: true
 ```
 
 ### GM Rolls Saves
@@ -268,7 +265,6 @@ playerRollSaves: "none"
 rollNPCSaves: "auto"
 rollNPCLinkedSaves: "auto"
 dnd5e.challengeVisibility: "none"
-displaySaveAdvantage: true
 ```
 
 ### Players Roll Saves
@@ -277,10 +273,11 @@ playerRollSaves: "noneDialogPrivate"
 rollNPCSaves: "auto"
 rollNPCLinkedSaves: "auto"
 dnd5e.challengeVisibility: "all"
-displaySaveAdvantage: true
 ```
 
-Inline setting on this step: `autoCheckSaves`
+Inline setting on this step: `autoCheckSaves`. The Players Roll Saves card also has an inline `playerRollSaves` select (dialog private/public, chat, or a saving throw module).
+
+Detailed settings: `saveSummaryStyle` and `chatCardSummaries` (Save Display), not set by any choice.
 
 ---
 
@@ -294,7 +291,6 @@ autoApplyDamage: "yesCard"
 playerDamageCard: "playerresults"
 damageImmunities: "immunityPhysical"
 playerCardDamageDifferent: false
-addChatDamageButtons: "gm"
 ```
 
 ### Auto NPCs, Manual PCs
@@ -303,7 +299,6 @@ autoApplyDamage: "yesCardNPC"
 playerDamageCard: "playerresults"
 damageImmunities: "immunityPhysical"
 playerCardDamageDifferent: false
-addChatDamageButtons: "gm"
 ```
 
 ### Show Card Only
@@ -312,7 +307,6 @@ autoApplyDamage: "noCard"
 playerDamageCard: "none"
 damageImmunities: "immunityPhysical"
 playerCardDamageDifferent: false
-addChatDamageButtons: "gm"
 ```
 
 ### No Damage Application
@@ -321,7 +315,6 @@ autoApplyDamage: "none"
 playerDamageCard: "none"
 damageImmunities: "none"
 playerCardDamageDifferent: false
-addChatDamageButtons: "gm"
 ```
 
 ### Bleeding & Dead Checkbox
@@ -371,7 +364,11 @@ concentrationIncapacitatedConditionCheck: false
 
 ## Step 9: Other Settings
 
-This step uses section-based settings (no top-level choices). It sets nothing by itself. When applying, the wizard turns on midi's *Optional Rules* if any rule midi reads through it (flanking, nearby foe/ally, invisible/hidden advantage, challenge-mode armour, the crit rules, active defence) is on.
+This step uses section-based settings (no top-level choices). It sets nothing by itself. When applying, the wizard turns on midi's *Optional Rules* if any rule midi reads through it (flanking, nearby foe/ally, invisible/hidden advantage, challenge-mode armour, the crit rules, active defence, condition rules) is on; the confirm dialog then also lists the gated rules already on, which take effect with it.
+
+### Conditions & Death Saves
+- `conditionRules` - Apply the condition rules dnd5e doesn't (optional rule)
+- `enforceDeathSaves` - Damage at 0 HP adds death save failures
 
 ### Range Settings
 - `checkRange` - Check weapon/spell range
@@ -383,13 +380,14 @@ This step uses section-based settings (no top-level choices). It sets nothing by
 - `invisAdvantage` - Invisible attackers have advantage
 - `hiddenAdvantage` - Hidden attackers have advantage
 - `invisVision` - How invisibility affects vision
-- `targetMustBeSeen` - Whether activities needing targets you can see are enforced, warn, or not checked (midi 14.6.4 / 14.0.16 and later; hidden otherwise)
+- `targetMustBeSeen` - Whether activities needing targets you can see are enforced, warn, or not checked
 
 ### House Rules
 - `optionalCritRule` - Optional critical hit rules
 - `criticalNat20` - Natural 20 always crits
 - `criticalSaves` - Critical saves auto-succeed
 - `incapacitated` - Incapacitated grants advantage to attackers
+- `distanceMeasurement` - How distance between tokens is measured
 - `distanceIncludesHeight` - Include height in distance calculations
 - `challengeModeArmor` - Challenge mode armor rules
 

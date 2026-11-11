@@ -4,8 +4,9 @@
   "description": "A step-by-step wizard to guide users through midi-qol configuration",
   "version": "1.0.2",
   "compatibility": {
-    "minimum": "14",
-    "verified": "14"
+    "minimum": "14.369",
+    "verified": "14.369",
+    "maximum": "14"
   },
   "relationships": {
     "requires": [
@@ -13,7 +14,16 @@
         "id": "midi-qol",
         "type": "module",
         "compatibility": {
-          "minimum": "14.0.0"
+          "minimum": "14.6.9"
+        }
+      }
+    ],
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.6"
         }
       }
     ]

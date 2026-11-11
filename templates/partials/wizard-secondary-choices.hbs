@@ -3,10 +3,12 @@
 
   Expected context:
   - secondaryChoices.title: section title
+  - secondaryChoices.hint: optional note under the title
   - secondaryChoices.choices: array of choice objects
 --}}
 <section class="wizard-secondary-choices">
   <h3 class="secondary-choices-title">{{secondaryChoices.title}}</h3>
+  {{#if secondaryChoices.hint}}<p class="secondary-choices-hint">{{secondaryChoices.hint}}</p>{{/if}}
   <div class="secondary-choices-list">
     {{#each secondaryChoices.choices}}
     <div class="wizard-secondary-choice {{#if selected}}selected{{/if}}" data-action="chooseSecondary" data-value="{{value}}" role="radio" tabindex="0" aria-checked="{{#if selected}}true{{else}}false{{/if}}">

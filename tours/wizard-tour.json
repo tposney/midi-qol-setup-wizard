@@ -3,6 +3,7 @@
   "description": "midi-qol-setup-wizard.Tour.Description",
   "canBeResumed": false,
   "display": true,
+  "restricted": true,
   "steps": [
     {
       "id": "welcome",

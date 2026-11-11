@@ -117,7 +117,7 @@ export async function registerTour(openWizard) {
           break;
         case "detailed-settings": {
           this.#setDetailedSettings(true);
-          const scroll = this.#wizard()?.querySelector(".window-content");
+          const scroll = this.#wizard()?.querySelector(".wizard-container");
           if (scroll) scroll.scrollTop = scroll.scrollHeight;
           break;
         }

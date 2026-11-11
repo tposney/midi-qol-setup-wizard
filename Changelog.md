@@ -2,12 +2,18 @@
 
 ## v1.0.2
 
-- Requires Foundry 14 and midi-qol 14 (Foundry 13 support dropped)
+- Requires Foundry 14, dnd5e 6 and midi-qol 14.6.9 (Foundry 13 and dnd5e 5.x support dropped)
 - Wizard event handling uses ApplicationV2 actions and form change handling
-- dnd5e 6: Coven's Automation Toolkit (CAT) listed as strongly recommended (automation libraries)
+- Coven's Automation Toolkit (CAT) listed as strongly recommended (automation libraries); Sequencer listed; Active Auras and Simbul's Cover Calculator removed
 - README: midi-qol link on GitHub (midi-qol moved there)
+- Module minimums follow midi-qol's: AutoCover (Levels Auto Cover) 5.0.1, DAE 14.6.7, CAT 0.1.3, Cauldron of Plentiful Resources 2.0.0
+- New settings: Apply condition rules and Enforce death saves (Other), Save summary style and Chat card summaries (Saves), Show attack roll details (Display), Flanking requires target can sense flanker (Check Hits)
+- Active modules midi-qol lists as incompatible are warned about on the modules step
+- Activating a module warns about the modules it needs that aren't active
+- The Target Confirmation choice says it applies to this browser only
 
 ### Fixes
+- Activating or deactivating a module in the list no longer scrolls the wizard back to the top
 - Choosing a profile no longer turns midi's optional rules off; applying turns them on when the wizard turns on a rule midi gates on them (flanking, nearby foe, …)
 - Choosing a profile no longer blanks the settings it doesn't preset
 - Roll display presets set midi's current GM display settings (attack/damage display and Dice So Nice); the removed `hideRollDetails`, `ghostRolls`, `gmHide3dDice` and `showDSN` are gone
@@ -15,7 +21,15 @@
 - Saves "Auto-Roll All" uses a valid midi value (`nonePublic`); `displayBonusRolls` is written to midi's optional rules
 - The damage dropdown recognises "No Damage Application" and shows Custom for other values
 - Apply writes only the settings that changed (and Target Confirmation, which could not be saved on its own); later edits in the same session are protected again, and a midi settings change elsewhere no longer wipes unsaved edits
-- Settings midi no longer has are removed (`displaySaveAdvantage`, the `centerLevels` walls option, Times Up) or hidden on dnd5e 6 (`addChatDamageButtons`)
+- Settings midi no longer has are removed (`displaySaveAdvantage`, `addChatDamageButtons`, the `centerLevels` walls option, Times Up)
+- Only GMs can open the wizard and its tour
+- Hidden advantage offers midi's per-observer choices; roll display presets no longer write the deprecated `rollAlternate` values
+- A profile dropdown whose value isn't one of its step's cards selects the matching card; changing a card's inline setting no longer marks the step Custom
+- Applying with optional rules turned on lists the rules that take effect with them
+- Module activation shows the state after reload, also when reopened, and closing the wizard offers the reload
+- Step cards follow settings changed elsewhere; Enter in the unsaved-changes prompt keeps the changes
+- Clearing a number field keeps its value; Reset reports failure when midi-qol isn't active; the customizations dialog closes with the wizard
+- CPR warnings use the setting's full label and readable values; the tour scrolls to the detailed settings
 - Setting labels that showed raw keys use midi's labels
 - The wizard opens once on first load whether or not settings are applied; declining the module reload keeps the module toggles right, and activating a required module offers the reload
 - The tour is in the release zip, skips steps whose element is missing and undoes its demo change

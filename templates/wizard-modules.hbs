@@ -28,6 +28,13 @@
     {{/unless}}
   {{/unless}}
 
+  {{#if modules.incompatible}}
+  <div class="wizard-modules-warning">
+    <i class="fas fa-exclamation-triangle"></i>
+    {{modules.incompatible}}
+  </div>
+  {{/if}}
+
   {{#if modules.cprActive}}
   <div class="wizard-modules-info">
     <i class="fas fa-info-circle"></i>

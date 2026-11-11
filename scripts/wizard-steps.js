@@ -13,7 +13,7 @@ import { isCPRActive, applyCPRCompatibility } from "./cpr-compatibility.js";
  * - autoTarget, rangeTarget, checkRange → targeting step (via TARGETING_PRESETS)
  * - autoCheckHit → checkHits step
  * - autoCheckSaves → saves step
- * - autoApplyDamage, addChatDamageButtons → damage step (via DAMAGE_PRESETS)
+ * - autoApplyDamage → damage step (via DAMAGE_PRESETS)
  */
 const PROFILE_PRESETS = {
   full: {
@@ -80,11 +80,11 @@ const PROFILE_PRESETS = {
 /**
  * Display step presets (Step 3)
  */
-const DISPLAY_BASE = { addChatDamageButtons: "gm", criticalDamage: "default", criticalDamageGM: "default" };
+const DISPLAY_BASE = { criticalDamage: "default", criticalDamageGM: "default" };
 const DISPLAY_PRESETS = {
-  full: { ...DISPLAY_BASE, gmAttackDisplay: "full", gmDamageDisplay: "full", gmAttackDsn: "show", gmDamageDsn: "show", "dnd5e.attackRollVisibility": "all", mergeCardCondensed: false, highlightSuccess: true, coloredBorders: "borderNamesText", displayBonusRolls: true, rollAlternate: "adv", highLightCriticalAttackOnly: false },
-  limited: { ...DISPLAY_BASE, gmAttackDisplay: "hitMiss", gmDamageDisplay: "totalOnly", gmAttackDsn: "ghost", gmDamageDsn: "ghost", "dnd5e.attackRollVisibility": "hideAC", mergeCardCondensed: false, highlightSuccess: true, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true },
-  minimal: { ...DISPLAY_BASE, gmAttackDisplay: "hidden", gmDamageDisplay: "hidden", gmAttackDsn: "ghost", gmDamageDsn: "ghost", "dnd5e.attackRollVisibility": "none", mergeCardCondensed: true, highlightSuccess: false, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formulaadv", highLightCriticalAttackOnly: true }
+  full: { ...DISPLAY_BASE, gmAttackDisplay: "full", gmDamageDisplay: "full", gmAttackDsn: "show", gmDamageDsn: "show", "dnd5e.attackRollVisibility": "all", mergeCardCondensed: false, highlightSuccess: true, coloredBorders: "borderNamesText", displayBonusRolls: true, rollAlternate: "off", highLightCriticalAttackOnly: false },
+  limited: { ...DISPLAY_BASE, gmAttackDisplay: "hitMiss", gmDamageDisplay: "totalOnly", gmAttackDsn: "ghost", gmDamageDsn: "ghost", "dnd5e.attackRollVisibility": "hideAC", mergeCardCondensed: false, highlightSuccess: true, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formula", highLightCriticalAttackOnly: true },
+  minimal: { ...DISPLAY_BASE, gmAttackDisplay: "hidden", gmDamageDisplay: "hidden", gmAttackDsn: "ghost", gmDamageDsn: "ghost", "dnd5e.attackRollVisibility": "none", mergeCardCondensed: true, highlightSuccess: false, coloredBorders: "none", displayBonusRolls: false, rollAlternate: "formula", highLightCriticalAttackOnly: true }
 };
 
 /**
@@ -168,7 +168,7 @@ const SAVES_PRESETS = {
 /**
  * Damage step presets (Step 7)
  */
-const DAMAGE_BASE = { playerCardDamageDifferent: false, addChatDamageButtons: "gm" };
+const DAMAGE_BASE = { playerCardDamageDifferent: false };
 const DAMAGE_PRESETS = {
   auto: { ...DAMAGE_BASE, autoApplyDamage: "yesCard", playerDamageCard: "playerresults", damageImmunities: "immunityPhysical" },
   autoNPC: { ...DAMAGE_BASE, autoApplyDamage: "yesCardNPC", playerDamageCard: "playerresults", damageImmunities: "immunityPhysical" },
@@ -269,7 +269,6 @@ export const WIZARD_STEPS = [
     description: "midi-qol-setup-wizard.Steps.Profile.Description",
     isProfileStep: true,
     useDropdown: true,
-    dropdownSetting: "automationLevel",
     dropdownOptions: [
       { value: "full", label: "midi-qol-setup-wizard.Profiles.Full" },
       { value: "semi", label: "midi-qol-setup-wizard.Profiles.Semi" },
@@ -450,11 +449,11 @@ export const WIZARD_STEPS = [
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.AttackRolls",
-        settings: ["dnd5e.attackRollVisibility", "mergeCardCondensed", "rollAlternate", "highLightCriticalAttackOnly"]
+        settings: ["dnd5e.attackRollVisibility", "mergeCardCondensed", "rollAlternate", "highLightCriticalAttackOnly", "showAttackRollDetails"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageRolls",
-        settings: ["addChatDamageButtons", "displayBonusRolls"]
+        settings: ["displayBonusRolls"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.CriticalDamage",
@@ -490,6 +489,7 @@ export const WIZARD_STEPS = [
     secondaryChoices: {
       id: "targetConfirmation",
       title: "midi-qol-setup-wizard.Steps.Targeting.ConfirmTitle",
+      hint: "midi-qol-setup-wizard.Steps.Targeting.ConfirmHint",
       choices: [
         { value: "disabled", label: "midi-qol-setup-wizard.Steps.Targeting.ConfirmDisabled", description: "midi-qol-setup-wizard.Steps.Targeting.ConfirmDisabledDesc" },
         { value: "whenNeeded", label: "midi-qol-setup-wizard.Steps.Targeting.ConfirmWhenNeeded", description: "midi-qol-setup-wizard.Steps.Targeting.ConfirmWhenNeededDesc" },
@@ -523,6 +523,10 @@ export const WIZARD_STEPS = [
     hideCustomChoice: true,
     inlineSettings: ["autoCheckHit", "doReactions", "gmDoReactions", "checkFlanking", "flankingBonus", "coverCalculation"],
     expertSettingsSections: [
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.Flanking",
+        settings: ["flankingRequiresVisibility"]
+      },
       {
         title: "midi-qol-setup-wizard.DetailedSection.ActiveDefence",
         settings: ["activeDefence"]
@@ -558,34 +562,10 @@ export const WIZARD_STEPS = [
     choices: [
       { value: "auto", label: "midi-qol-setup-wizard.Steps.Saves.Auto", description: "midi-qol-setup-wizard.Steps.Saves.AutoDesc" },
       { value: "gm", label: "midi-qol-setup-wizard.Steps.Saves.GM", description: "midi-qol-setup-wizard.Steps.Saves.GMDesc" },
-      { value: "player", label: "midi-qol-setup-wizard.Steps.Saves.Player", description: "midi-qol-setup-wizard.Steps.Saves.PlayerDesc", inlineSetting: "playerRollSaves" }
+      { value: "player", label: "midi-qol-setup-wizard.Steps.Saves.Player", description: "midi-qol-setup-wizard.Steps.Saves.PlayerDesc", inlineSetting: "playerRollSaves",
+        // The inline select offers only the ways players roll their own saves
+        inlineOptions: ["noneDialogPrivate", "noneDialogPublic", "chat", "mtb", "ftb", "rer"] }
     ],
-    // Filter playerRollSaves options - show all options but mark inactive modules
-    getFilteredOptions(settingKey) {
-      if (settingKey !== "playerRollSaves") return null;
-      const notActiveText = game.i18n.localize("midi-qol-setup-wizard.NotActive");
-      const allOptions = [
-        ["noneDialogPrivate", "midi-qol.playerRollSavesOptions.noneDialogPrivate"],
-        ["noneDialogPublic", "midi-qol.playerRollSavesOptions.noneDialogPublic"],
-        ["chat", "midi-qol.playerRollSavesOptions.chat"]
-      ];
-      // Add module-dependent options - mark inactive modules
-      const moduleOptions = [
-        { value: "mtb", labelKey: "midi-qol.playerRollSavesOptions.mtb", moduleId: "monks-tokenbar" },
-        { value: "ftb", labelKey: "midi-qol.playerRollSavesOptions.ftb", moduleId: "flash-rolls-5e" },
-        { value: "rer", labelKey: "midi-qol.playerRollSavesOptions.rer", moduleId: "epic-rolls-5e" }
-      ];
-      for (const opt of moduleOptions) {
-        if (game.modules.get(opt.moduleId)?.active) {
-          allOptions.push([opt.value, opt.labelKey]);
-        } else {
-          // Localize and append "(Not Active)" for inactive modules
-          const localizedLabel = game.i18n.localize(opt.labelKey);
-          allOptions.push([opt.value, `${localizedLabel} (${notActiveText})`]);
-        }
-      }
-      return allOptions;
-    },
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.SavingThrows",
@@ -593,7 +573,7 @@ export const WIZARD_STEPS = [
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.SaveDisplay",
-        settings: ["dnd5e.challengeVisibility"]
+        settings: ["dnd5e.challengeVisibility", "saveSummaryStyle", "chatCardSummaries"]
       }
     ],
     getSettingsForChoice(value) {
@@ -622,7 +602,7 @@ export const WIZARD_STEPS = [
     expertSettingsSections: [
       {
         title: "midi-qol-setup-wizard.DetailedSection.DamageApplication",
-        settings: ["autoApplyDamage", "playerDamageCard", "playerCardDamageDifferent", "addChatDamageButtons", "damageImmunities"]
+        settings: ["autoApplyDamage", "playerDamageCard", "playerCardDamageDifferent", "damageImmunities"]
       },
       {
         title: "midi-qol-setup-wizard.DetailedSection.BleedingDead",
@@ -690,6 +670,10 @@ export const WIZARD_STEPS = [
     alwaysShowSections: true,
     showSettingHints: true,
     expertSettingsSections: [
+      {
+        title: "midi-qol-setup-wizard.DetailedSection.Conditions",
+        settings: ["conditionRules", "enforceDeathSaves"]
+      },
       {
         title: "midi-qol-setup-wizard.DetailedSection.Range",
         settings: ["checkRange", "nearbyFoe", "nearbyAllyRanged", "wallsBlockRange"]

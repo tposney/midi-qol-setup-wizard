@@ -4,12 +4,11 @@
 
 ## Related Projects
 
-This module is a setup wizard for midi-qol. For midi-qol source code and API documentation, see:
+This module is a setup wizard for midi-qol on Foundry 14 with dnd5e 6 only (no dnd5e 5.x or Foundry 13 support). Check every setting key, option value and lang key against midi's dnd6 branch:
 ```
-/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-13x/claude.md
+/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-dnd6/src/module/settings.ts
+/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-dnd6/CLAUDE.md
 ```
-
-**IMPORTANT**: The midi-qol source code is in `midi-qol-13x/src`, NOT `midi-qol/src` (which is an obsolete v12 codebase).
 
 ## Project Context
 
@@ -24,6 +23,7 @@ midi-qol-setup-wizard is a standalone Foundry VTT module that provides a step-by
 - `styles/wizard.css` - Wizard styling
 - `lang/en.json` - Localization strings
 - `settings.md` - Documentation of what settings each choice applies
+- `notcovered.md` - midi settings the wizard deliberately leaves out
 
 ## User Instructions
 

@@ -18,13 +18,8 @@ function keysToOptions(prefix, keys) {
   }]));
 }
 
-/** dnd5e 6 or later (midi's dnd6 line) */
-export const isDnd5e6 = () => !foundry.utils.isNewerVersion("6.0.0", game.system.version);
-
 /**
  * Definition flags:
- * - available(): false hides the setting (not read, shown or written) where midi doesn't have it
- * - optionAvailable: { value: () => boolean } hides individual options the same way
  * - requiresOptionalRules: midi only applies it when optional rules are enabled (checkRule); offValue is its "off" number
  */
 export const SETTING_DEFINITIONS = {
@@ -196,19 +191,23 @@ export const SETTING_DEFINITIONS = {
     type: "boolean",
     label: "midi-qol-setup-wizard.PlayerCardDamageDifferent"
   },
-  addChatDamageButtons: {
-    type: "select",
-    label: "midi-qol.AddChatDamageButtons.Name",
-    options: keysToOptions("midi-qol.AddChatDamageButtonsOptions", ["none", "gm", "pc", "both"]),
-    // dnd5e 6 decides who sees its damage trays
-    available: () => !isDnd5e6()
-  },
   rollAlternate: {
     type: "select",
     label: "midi-qol.RollAlternate.Name",
-    options: keysToOptions("midi-qol.RollAlternateOptions", ["off", "formula", "adv", "formulaadv"])
+    options: keysToOptions("midi-qol.RollAlternateOptions", ["off", "formula"])
   },
   highlightSuccess: { type: "boolean", label: "midi-qol.HighlightSuccess.Name" },
+  showAttackRollDetails: { type: "boolean", label: "midi-qol.ShowAttackRollDetails.Name", default: true },
+  saveSummaryStyle: {
+    type: "select",
+    label: "midi-qol.SaveSummaryStyle.Name",
+    options: keysToOptions("midi-qol.saveSummaryStyleOptions", ["midi", "dnd5e"])
+  },
+  chatCardSummaries: {
+    type: "select",
+    label: "midi-qol.ChatCardSummaries.Name",
+    options: keysToOptions("midi-qol.chatCardSummariesOptions", ["client", "always", "never"])
+  },
   mergeCardCondensed: { type: "boolean", label: "midi-qol.MergeCardCondensed.Name" },
   displayBonusRolls: { type: "boolean", label: "midi-qol.DisplayBonusRolls.Name", isOptionalRule: true },
   highLightCriticalAttackOnly: { type: "boolean", label: "midi-qol.HighLightCriticalAttackOnly.Name" },
@@ -418,14 +417,14 @@ export const SETTING_DEFINITIONS = {
     },
     isOptionalRule: true
   },
+  flankingRequiresVisibility: { type: "boolean", label: "midi-qol.FlankingRequiresVisibility.Name", isOptionalRule: true },
   coverCalculation: {
     type: "select",
     label: "midi-qol.CoverCalculation.Name",
     options: keysToOptions("midi-qol.CoverCalculationOptions", [
-      "none", "dnd5eStatus", "simbuls-cover-calculator", "simplecover5e", "levelsautocover", "tokencover"
+      "none", "dnd5eStatus", "simplecover5e", "levelsautocover", "tokencover"
     ]),
     // Options only midi versions that support them offer
-    optionAvailable: { dnd5eStatus: () => !!globalThis.MidiQOL?.totalCoverTargets },
     isOptionalRule: true
   },
   challengeModeArmor: {
@@ -447,7 +446,7 @@ export const SETTING_DEFINITIONS = {
     type: "select",
     label: "midi-qol.WallsBlockRange.Name",
     options: keysToOptions("midi-qol.WallsBlockRangeOptionsNew", [
-      "none", "center", "levelsautocover", "simbuls-cover-calculator", "tokencover", "simplecover5e"
+      "none", "center", "levelsautocover", "tokencover", "simplecover5e"
     ]),
     isOptionalRule: true
   },
@@ -461,7 +460,7 @@ export const SETTING_DEFINITIONS = {
   hiddenAdvantage: {
     type: "select",
     label: "midi-qol.HiddenAdvantage.Name",
-    options: keysToOptions("midi-qol.HiddenAdvantageOptions", ["none", "effect", "perceptive"]),
+    options: keysToOptions("midi-qol.HiddenAdvantageOptions", ["none", "perObserver", "perObserverPassive", "perceptive"]),
     isOptionalRule: true,
     requiresOptionalRules: true
   },
@@ -471,7 +470,6 @@ export const SETTING_DEFINITIONS = {
     label: "midi-qol.TargetMustBeSeen.Name",
     options: keysToOptions("midi-qol.TargetMustBeSeenOptions", ["nothing", "enforce", "warn"]),
     // midi 14.6.4 / 14.0.16 and later
-    available: () => !!globalThis.MidiQOL?.unseenTargets,
     isOptionalRule: true
   },
   incapacitated: {
@@ -491,6 +489,8 @@ export const SETTING_DEFINITIONS = {
     isOptionalRule: true
   },
   activeDefence: { type: "boolean", label: "midi-qol.ActiveDefence.Name", isOptionalRule: true, requiresOptionalRules: true },
+  conditionRules: { type: "boolean", label: "midi-qol.ConditionRules.Name", isOptionalRule: true, requiresOptionalRules: true },
+  enforceDeathSaves: { type: "boolean", label: "midi-qol.EnforceDeathSaves.Name" },
 
   // ============================================
   // Summons & Transformations
