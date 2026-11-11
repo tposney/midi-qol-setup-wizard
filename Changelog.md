@@ -13,6 +13,7 @@
 - The Target Confirmation choice says it applies to this browser only
 
 ### Fixes
+- Target Confirmation (a setting of each browser) is read from this browser: the wizard's saved choices, shared by the world, no longer replace it, so Apply no longer sets another browser's choice
 - Activating or deactivating a module in the list no longer scrolls the wizard back to the top
 - Choosing a profile no longer turns midi's optional rules off; applying turns them on when the wizard turns on a rule midi gates on them (flanking, nearby foe, …)
 - Choosing a profile no longer blanks the settings it doesn't preset

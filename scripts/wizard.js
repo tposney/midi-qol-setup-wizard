@@ -304,9 +304,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         if (savedState.simpleChoices) {
           this.#simpleChoices = { ...this.#simpleChoices, ...savedState.simpleChoices };
         }
-        if (savedState.secondaryChoices) {
-          this.#secondaryChoices = { ...this.#secondaryChoices, ...savedState.secondaryChoices };
-        }
+        // Secondary choices (Target Confirmation) are this browser's setting, read above: the saved state is the
+        // world's, so another browser's choice would be applied here
         if (savedState.checkboxOptions) {
           for (const [stepId, opts] of Object.entries(savedState.checkboxOptions)) {
             if (!this.#checkboxOptions[stepId]) this.#checkboxOptions[stepId] = {};
@@ -1376,7 +1375,6 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await game.settings.set(MODULE_ID, "wizardState", {
       simpleChoices: this.#simpleChoices,
-      secondaryChoices: this.#secondaryChoices,
       checkboxOptions: this.#checkboxOptions,
       lastStep: this.#currentStep
     });
