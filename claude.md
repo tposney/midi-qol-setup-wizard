@@ -30,3 +30,7 @@ midi-qol-setup-wizard is a standalone Foundry VTT module that provides a step-by
 ### Git Operations
 - **Do not automatically commit or push changes** without user approval
 - The user wants to review diffs before committing
+
+## Decisions
+
+- **Per-browser settings are always read from this browser, never restored from the wizard's saved state** — `wizardState` is a world setting, shared by every browser; Target Confirmation (the targeting step's secondary choice) is a client setting. Restoring the saved secondary choice over the detected one made Apply write another browser's choice ("always" put every use behind a confirmation dialog in the test browser, 2026-11-12). Secondary choices are detected from the current setting and not saved.
