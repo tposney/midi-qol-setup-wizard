@@ -1230,7 +1230,8 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // Only for a rule the wizard turns on: switching the gate on also wakes rules left at midi's defaults
     const rulesNeeded = changes.some(({ key, newValue }) => SETTING_DEFINITIONS[key]?.requiresOptionalRules && ruleIsOn(SETTING_DEFINITIONS[key], newValue));
-    if (rulesNeeded && !currentSettings.optionalRulesEnabled) {
+    // midi 15 has no such switch (each rule is on by its own setting): only where the stored settings have one
+    if (rulesNeeded && "optionalRulesEnabled" in currentSettings && !currentSettings.optionalRulesEnabled) {
       const def = SETTING_DEFINITIONS.optionalRulesEnabled;
       changes.push({ key: "optionalRulesEnabled", label: getSettingLabel(def, "optionalRulesEnabled"), oldValue: false,
         oldLabel: this.#formatSettingValue(false, def), newValue: true, newLabel: this.#formatSettingValue(true, def) });
