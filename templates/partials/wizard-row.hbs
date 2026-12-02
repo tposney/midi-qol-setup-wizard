@@ -1,0 +1,11 @@
+{{!-- One of midi's Overview rows: a feature, its levels as choices, and a button to its section of the Table settings --}}
+<div class="wizard-row{{#if changed}} changed{{/if}}" data-feature="{{id}}">
+  <label class="wizard-row-label">{{label}}</label>
+  <div class="wizard-levels">
+    {{#each levels}}
+    <label class="wizard-level{{#if chosen}} chosen{{/if}}"><input type="radio" name="level.{{../id}}" value="{{id}}"{{#if chosen}} checked{{/if}}> {{label}}</label>
+    {{/each}}
+    {{#if custom}}<span class="wizard-level-custom">{{localize "midi-qol-setup-wizard.Custom"}}</span>{{/if}}
+  </div>
+  <button type="button" class="wizard-row-open" data-action="openSection" data-section="{{section}}" data-tooltip="{{localize "midi-qol-setup-wizard.OpenSection"}}"><i class="fas fa-arrow-up-right-from-square"></i></button>
+</div>

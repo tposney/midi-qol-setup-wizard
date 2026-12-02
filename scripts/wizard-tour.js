@@ -36,9 +36,6 @@ export async function registerTour(openWizard) {
 
   // Opens the wizard at its first anchored step (not the centred welcome step, where opening an app breaks the tour)
   class WizardTour extends foundry.nue.Tour {
-    /** The setting the customizations demo changed, to put back afterwards */
-    #demoSetting = null;
-
     get hasPrevious() {
       return false;
     }
@@ -52,11 +49,6 @@ export async function registerTour(openWizard) {
     async _renderStep() {
       if (this.currentStep?.selector && !this.targetElement) return this.progress(this.stepIndex + 1);
       return super._renderStep();
-    }
-
-    exit() {
-      this.#revertDemo();
-      super.exit();
     }
 
     #wizard() {
@@ -83,22 +75,6 @@ export async function registerTour(openWizard) {
       }
     }
 
-    #setDetailedSettings(open) {
-      const wizard = this.#wizard();
-      const wrapper = wizard?.querySelector(".wizard-detailed-wrapper");
-      if (!wrapper || open === !wrapper.classList.contains("collapsed")) return;
-      wrapper.classList.toggle("collapsed", !open);
-      const toggleBtn = wizard.querySelector(".wizard-detailed-toggle");
-      const textSpan = toggleBtn?.querySelector(".toggle-text");
-      if (textSpan) textSpan.textContent = open ? toggleBtn.dataset.hideText : toggleBtn.dataset.showText;
-    }
-
-    #revertDemo() {
-      if (!this.#demoSetting) return;
-      this.#wizard()?.querySelector(`.detailed-setting-control[data-setting="${this.#demoSetting}"]`)?.click();
-      this.#demoSetting = null;
-    }
-
     // Setup runs before super._preStep() so elements are ready when the step renders
     async _preStep() {
       switch (this.currentStep?.id) {
@@ -108,36 +84,7 @@ export async function registerTour(openWizard) {
           break;
         case "profile-step":
           await this.#navigateWizardToStep(1);
-          break;
-        case "profile-dropdowns":
-          await this.#waitForElement(`${WIZARD} .wizard-profile-dropdowns`);
-          break;
-        case "detailed-button":
-          this.#setDetailedSettings(false);
-          break;
-        case "detailed-settings": {
-          this.#setDetailedSettings(true);
-          const scroll = this.#wizard()?.querySelector(".wizard-container");
-          if (scroll) scroll.scrollTop = scroll.scrollHeight;
-          break;
-        }
-        case "customizations-demo": {
-          // Change a setting to show the customizations indicator; it is put back on the next step
-          this.#setDetailedSettings(true);
-          const checkbox = this.#wizard()?.querySelector(".wizard-detailed input[type='checkbox'].detailed-setting-control");
-          if (checkbox) {
-            this.#demoSetting = checkbox.dataset.setting;
-            checkbox.click();
-            await new Promise(resolve => setTimeout(resolve, 150));
-          }
-          this.#setDetailedSettings(false);
-          await this.#waitForElement(`${WIZARD} .wizard-customizations-indicator`, 1000);
-          break;
-        }
-        case "radio-presets":
-          this.#revertDemo();
-          this.#setDetailedSettings(false);
-          await this.#navigateWizardToStep(2);
+          await this.#waitForElement(`${WIZARD} .wizard-profile`);
           break;
         case "finish":
           await this.#navigateWizardToStep(0);

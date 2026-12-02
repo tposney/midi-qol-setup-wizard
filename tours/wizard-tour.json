@@ -35,49 +35,14 @@
       "id": "profile-step",
       "title": "midi-qol-setup-wizard.Tour.ProfileStep.Title",
       "content": "midi-qol-setup-wizard.Tour.ProfileStep.Content",
-      "selector": "#midi-qol-setup-wizard .wizard-dropdown-section",
+      "selector": "#midi-qol-setup-wizard .wizard-profile",
       "tooltipDirection": "RIGHT"
     },
     {
       "id": "profile-dropdowns",
       "title": "midi-qol-setup-wizard.Tour.ProfileDropdowns.Title",
       "content": "midi-qol-setup-wizard.Tour.ProfileDropdowns.Content",
-      "selector": "#midi-qol-setup-wizard .wizard-profile-dropdowns",
-      "tooltipDirection": "RIGHT"
-    },
-    {
-      "id": "detailed-button",
-      "title": "midi-qol-setup-wizard.Tour.DetailedButton.Title",
-      "content": "midi-qol-setup-wizard.Tour.DetailedButton.Content",
-      "selector": "#midi-qol-setup-wizard .wizard-footer",
-      "tooltipDirection": "RIGHT"
-    },
-    {
-      "id": "detailed-settings",
-      "title": "midi-qol-setup-wizard.Tour.DetailedSettings.Title",
-      "content": "midi-qol-setup-wizard.Tour.DetailedSettings.Content",
-      "selector": "#midi-qol-setup-wizard .wizard-detailed",
-      "tooltipDirection": "RIGHT"
-    },
-    {
-      "id": "customizations-demo",
-      "title": "midi-qol-setup-wizard.Tour.CustomizationsDemo.Title",
-      "content": "midi-qol-setup-wizard.Tour.CustomizationsDemo.Content",
-      "selector": "#midi-qol-setup-wizard .wizard-customizations-indicator",
-      "tooltipDirection": "RIGHT"
-    },
-    {
-      "id": "radio-presets",
-      "title": "midi-qol-setup-wizard.Tour.RadioPresets.Title",
-      "content": "midi-qol-setup-wizard.Tour.RadioPresets.Content",
-      "selector": "#midi-qol-setup-wizard .wizard-container",
-      "tooltipDirection": "RIGHT"
-    },
-    {
-      "id": "header-buttons",
-      "title": "midi-qol-setup-wizard.Tour.HeaderButtons.Title",
-      "content": "midi-qol-setup-wizard.Tour.HeaderButtons.Content",
-      "selector": "#midi-qol-setup-wizard .window-header",
+      "selector": "#midi-qol-setup-wizard .wizard-features",
       "tooltipDirection": "RIGHT"
     },
     {

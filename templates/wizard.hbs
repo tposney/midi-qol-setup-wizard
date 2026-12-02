@@ -1,66 +1,50 @@
 <div class="wizard-container scrollable">
-
-  {{!-- ============================================== --}}
-  {{!-- HEADER & NAVIGATION                           --}}
-  {{!-- ============================================== --}}
   {{> "midi-qol-setup-wizard.wizard-header"}}
 
-  {{!-- ============================================== --}}
-  {{!-- CPR COMPATIBILITY WARNINGS                    --}}
-  {{!-- ============================================== --}}
-  {{#if hasCPRWarnings}}
-  {{> "midi-qol-setup-wizard.wizard-cpr-warnings"}}
-  {{/if}}
-
-  {{!-- ============================================== --}}
-  {{!-- STEP CONTENT                                  --}}
-  {{!-- ============================================== --}}
   {{#if isModulesStep}}
-    {{!-- Modules Step --}}
-    {{> "midi-qol-setup-wizard.wizard-modules"}}
-  {{else if useDropdown}}
-    {{!-- Dropdown-based Step (Profile) --}}
-    {{> "midi-qol-setup-wizard.wizard-dropdown"}}
-  {{else}}
-    {{!-- Radio Button Choices Step --}}
-    {{> "midi-qol-setup-wizard.wizard-choices"}}
+  {{> "midi-qol-setup-wizard.wizard-modules"}}
   {{/if}}
 
-  {{!-- ============================================== --}}
-  {{!-- CHECKBOX OPTIONS                              --}}
-  {{!-- ============================================== --}}
-  {{#if hasCheckboxOptions}}
-  {{> "midi-qol-setup-wizard.wizard-checkboxes"}}
+  {{#if isAutomationStep}}
+  <section class="wizard-box wizard-profile">
+    <div class="form-group">
+      <label>{{localize "midi-qol-setup-wizard.AutomationLevel"}}</label>
+      <select name="profile">
+        {{#if noProfile}}<option value="" selected>{{localize "midi-qol-setup-wizard.Custom"}}</option>{{/if}}
+        {{#each profiles}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+  </section>
+  <section class="wizard-box wizard-features">
+    {{#each coreRows}}{{> "midi-qol-setup-wizard.wizard-row"}}{{/each}}
+  </section>
   {{/if}}
 
-  {{!-- ============================================== --}}
-  {{!-- INLINE SETTINGS                               --}}
-  {{!-- ============================================== --}}
-  {{#if hasInlineSettings}}
-  {{> "midi-qol-setup-wizard.wizard-inline-settings"}}
+  {{#if isFeaturesStep}}
+  {{#each groups}}
+  <section class="wizard-box wizard-features">
+    <h3>{{label}}</h3>
+    {{#each rows}}{{> "midi-qol-setup-wizard.wizard-row"}}{{/each}}
+  </section>
+  {{/each}}
   {{/if}}
 
-  {{!-- ============================================== --}}
-  {{!-- SECONDARY CHOICES                             --}}
-  {{!-- ============================================== --}}
-  {{#if hasSecondaryChoices}}
-  {{> "midi-qol-setup-wizard.wizard-secondary-choices"}}
+  {{#if isFinishStep}}
+  <section class="wizard-box wizard-finish">
+    {{#if changes.length}}
+    <table class="wizard-apply-changes">
+      <thead><tr><th>{{localize "midi-qol-setup-wizard.ConfirmApply.Setting"}}</th><th>{{localize "midi-qol-setup-wizard.ConfirmApply.Current"}}</th><th>{{localize "midi-qol-setup-wizard.ConfirmApply.New"}}</th></tr></thead>
+      <tbody>{{#each changes}}<tr><td>{{label}}</td><td>{{from}}</td><td>{{to}}</td></tr>{{/each}}</tbody>
+    </table>
+    <button type="button" class="wizard-apply-btn" data-action="apply"><i class="fas fa-check"></i> {{localize "midi-qol-setup-wizard.ConfirmApply.Apply"}}</button>
+    {{else}}
+    <p>{{localize "midi-qol-setup-wizard.ConfirmApply.NoChanges"}}</p>
+    {{/if}}
+  </section>
+  <section class="wizard-box wizard-next-steps">
+    <p>{{localize "midi-qol-setup-wizard.Steps.Finish.More"}}</p>
+    <button type="button" data-action="openSection"><i class="fas fa-dice-d20"></i> {{localize "midi-qol-setup-wizard.Steps.Finish.TableSettings"}}</button>
+    <button type="button" data-action="openPlayerSettings"><i class="fas fa-users-gear"></i> {{localize "midi-qol-setup-wizard.Steps.Finish.PlayerSettings"}}</button>
+  </section>
   {{/if}}
-
-  {{!-- ============================================== --}}
-  {{!-- DETAILED/EXPERT SETTINGS                      --}}
-  {{!-- ============================================== --}}
-  {{#if hasDetailedContent}}
-  <div class="wizard-detailed-wrapper{{#unless detailedMode}} collapsed{{/unless}}">
-  {{> "midi-qol-setup-wizard.wizard-detailed"}}
-  </div>
-  {{/if}}
-
-  {{!-- ============================================== --}}
-  {{!-- FOOTER                                        --}}
-  {{!-- ============================================== --}}
-  {{#unless hideDetailedToggle}}
-  {{> "midi-qol-setup-wizard.wizard-footer"}}
-  {{/unless}}
-
 </div>

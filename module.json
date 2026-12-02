@@ -2,7 +2,7 @@
   "id": "midi-qol-setup-wizard",
   "title": "Midi QOL Setup Wizard",
   "description": "A step-by-step wizard to guide users through midi-qol configuration",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "compatibility": {
     "minimum": "14.369",
     "verified": "14.369",
@@ -14,7 +14,7 @@
         "id": "midi-qol",
         "type": "module",
         "compatibility": {
-          "minimum": "14.6.9"
+          "minimum": "15.0.0"
         }
       }
     ],
@@ -23,7 +23,7 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "6.0.6"
+          "minimum": "6.1.0"
         }
       }
     ]

@@ -2,28 +2,33 @@
 
 **Important**: Read this file at the start of each session.
 
-## Related Projects
+## Branches
 
-This module is a setup wizard for midi-qol on Foundry 14 with dnd5e 6 only (no dnd5e 5.x or Foundry 13 support). Check every setting key, option value and lang key against midi's dnd6 branch:
-```
-/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-dnd6/src/module/settings.ts
-/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-dnd6/CLAUDE.md
-```
+- `master`: the wizard for midi-qol 14.x (dnd5e 6), with its own steps, presets and setting definitions.
+- `midi-next` (worktree `modulesrc/midi-qol-setup-wizard-next`): the wizard for midi-qol 15. The midi-next test server
+  (:30004) links `modules/midi-qol-setup-wizard` to this worktree; every other server links to master's directory.
+  module.json's manifest is still the `latest` permalink master releases to: change it before releasing from this branch,
+  or 14.x worlds are offered 2.x.
 
-## Project Context
+## Project Context (branch midi-next)
 
-midi-qol-setup-wizard is a standalone Foundry VTT module that provides a step-by-step wizard to guide users through midi-qol configuration.
+A standalone Foundry VTT module: a step-by-step first set-up of midi-qol 15. It has **no list of midi settings of its
+own**. Steps: modules; how automated (midi's profiles and core Overview rows); table features (midi's other Overview
+rows, grouped by the Table settings tab that holds them); apply.
+
+- Rows, levels, labels and the settings behind them come from `MidiQOL.settings.overview` (midi-next
+  `src/module/lib/settingsOverview.ts`, declared in `lib/settingsFeatures.ts`): `features()`, `profiles()`,
+  `apply({ featureId: levelId })`, `open("<tab>:<section>")`. A new feature in midi appears here without a change.
+- Detail is edited in midi's Table settings (a row's button opens its section), never in the wizard.
+- Check midi against `/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-next`.
 
 ## Key Files
 
-- `scripts/wizard.js` - Main ApplicationV2 wizard class
-- `scripts/wizard-steps.js` - Step definitions and settings mappings
-- `scripts/setting-definitions.js` - Setting type definitions for expert mode
-- `templates/wizard.hbs` - Handlebars template
-- `styles/wizard.css` - Wizard styling
-- `lang/en.json` - Localization strings
-- `settings.md` - Documentation of what settings each choice applies
-- `notcovered.md` - midi settings the wizard deliberately leaves out
+- `scripts/wizard.js` - the ApplicationV2 wizard
+- `scripts/module-definitions.js` - the modules step's lists and minimum versions
+- `scripts/wizard-tour.js`, `tours/wizard-tour.json` - the tour
+- `templates/wizard.hbs`, `templates/partials/wizard-row.hbs` (a feature row), `templates/wizard-modules.hbs`
+- `styles/wizard.css`, `lang/en.json`
 
 ## User Instructions
 
@@ -33,4 +38,6 @@ midi-qol-setup-wizard is a standalone Foundry VTT module that provides a step-by
 
 ## Decisions
 
-- **Per-browser settings are always read from this browser, never restored from the wizard's saved state** — `wizardState` is a world setting, shared by every browser; Target Confirmation (the targeting step's secondary choice) is a client setting. Restoring the saved secondary choice over the detected one made Apply write another browser's choice ("always" put every use behind a confirmation dialog in the test browser, 2026-11-12). Secondary choices are detected from the current setting and not saved.
+- **No settings list in the wizard (2026-12-03)**: one place declares midi's features and levels (midi), and one place
+  edits a setting (midi's Table settings and Player settings). Per-player settings (target confirmation) are in midi's
+  Player settings, opened from the last step.

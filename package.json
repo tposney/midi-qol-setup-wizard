@@ -1,6 +1,6 @@
 {
   "name": "midi-qol-setup-wizard",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "A step-by-step wizard to guide users through midi-qol configuration",
   "type": "module",
   "scripts": {

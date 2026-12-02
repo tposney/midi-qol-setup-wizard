@@ -5,7 +5,7 @@
  */
 export const MODULE_DEFINITIONS = {
   required: [
-    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "14.6.9" },
+    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "15.0.0" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
     { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "14.6.7" }
@@ -55,73 +55,3 @@ export const INCOMPATIBLE_MODULES = [
   "faster-rolling-by-default-5e", "gm-paranoia-taragnor", "max-crit", "mre-dnd5e", "multiattack-5e", "obsidian", "quick-rolls",
   "roll-tooltips-5e", "retroactive-advantage-5e", "rollgroups", "wire"
 ];
-
-/**
- * Automation profiles that cascade to all steps
- */
-export const AUTOMATION_PROFILES = {
-  full: {
-    defaults: {
-      targeting: "auto",
-      checkHits: "standard",
-      saves: "player",
-      damage: "auto",
-      concentration: "full",
-      display: "full",
-      rules: "standard"
-    },
-    // Setting defaults for inline settings
-    settingDefaults: {
-      checkHits: {
-        autoCheckHit: "all",
-        checkFlanking: "midiFlanking",
-        coverCalculation: "none"
-      },
-      saves: {
-        autoCheckSaves: "allShow"
-      }
-    }
-  },
-  semi: {
-    defaults: {
-      targeting: "mixed",
-      checkHits: "standard",
-      saves: "player",
-      damage: "card",
-      concentration: "prompt",
-      display: "full",
-      rules: "standard"
-    },
-    settingDefaults: {
-      checkHits: {
-        autoCheckHit: "all",
-        checkFlanking: "off",
-        coverCalculation: "none"
-      },
-      saves: {
-        autoCheckSaves: "allShow"
-      }
-    }
-  },
-  minimal: {
-    defaults: {
-      targeting: "manual",
-      checkHits: "standard",
-      saves: "player",
-      damage: "card",
-      concentration: "manual",
-      display: "limited",
-      rules: "standard"
-    },
-    settingDefaults: {
-      checkHits: {
-        autoCheckHit: "none",
-        checkFlanking: "off",
-        coverCalculation: "none"
-      },
-      saves: {
-        autoCheckSaves: "none"
-      }
-    }
-  }
-};
