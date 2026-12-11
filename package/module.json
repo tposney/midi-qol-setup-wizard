@@ -1,0 +1,54 @@
+{
+  "id": "midi-qol-setup-wizard",
+  "title": "Midi QOL Setup Wizard",
+  "description": "A step-by-step wizard to guide users through midi-qol configuration",
+  "version": "1.0.2",
+  "compatibility": {
+    "minimum": "14.369",
+    "verified": "14.369",
+    "maximum": "14"
+  },
+  "relationships": {
+    "requires": [
+      {
+        "id": "midi-qol",
+        "type": "module",
+        "compatibility": {
+          "minimum": "14.6.9"
+        }
+      }
+    ],
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.6"
+        }
+      }
+    ]
+  },
+  "authors": [
+    {
+      "name": "tposney"
+    }
+  ],
+  "esmodules": [
+    "scripts/wizard.js"
+  ],
+  "styles": [
+    "styles/wizard.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/tposney/midi-qol-setup-wizard",
+  "manifest": "https://github.com/tposney/midi-qol-setup-wizard/releases/download/latest-master/module.json",
+  "download": "https://github.com/tposney/midi-qol-setup-wizard/releases/download/v1.0.2/midi-qol-setup-wizard-v1.0.2.zip",
+  "bugs": "https://github.com/tposney/midi-qol-setup-wizard/issues",
+  "changelog": "https://github.com/tposney/midi-qol-setup-wizard/blob/master/Changelog.md"
+}
