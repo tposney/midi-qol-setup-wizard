@@ -2,6 +2,7 @@
 
 ## v1.0.2
 
+- Moved to GitHub: https://github.com/tposney/midi-qol-setup-wizard (releases, issues); updates come from there
 - Requires Foundry 14, dnd5e 6 and midi-qol 14.6.9 (Foundry 13 and dnd5e 5.x support dropped)
 - Wizard event handling uses ApplicationV2 actions and form change handling
 - Coven's Automation Toolkit (CAT) listed as strongly recommended (automation libraries); Sequencer listed; Active Auras and Simbul's Cover Calculator removed

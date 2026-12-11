@@ -135,7 +135,7 @@ function doRelease() {
     console.log("");
     console.log("Release complete!");
     console.log(`  Tag: ${tagName}`);
-    console.log(`  URL: https://gitlab.com/tposney/midi-qol-setup-wizard/-/releases/${tagName}`);
+    console.log(`  URL: https://github.com/tposney/midi-qol-setup-wizard/releases/tag/${tagName}`);
   };
 }
 

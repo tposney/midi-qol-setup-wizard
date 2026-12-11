@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "zip": "gulp zip",
-    "tags": "gulp tags"
+    "tags": "gulp tags",
+    "release": "node tools/release.mjs"
   },
   "devDependencies": {
     "gulp": "^5.0.0",
     "gulp-zip": "^6.0.0"
-  }
+  },
+  "releaseLine": "master"
 }

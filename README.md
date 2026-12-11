@@ -20,10 +20,8 @@ A step-by-step configuration wizard for [midi-qol](https://github.com/tposney/mi
 
 Install via the Foundry VTT module installer using the manifest URL:
 ```
-https://gitlab.com/tposney/midi-qol-setup-wizard/-/releases/permalink/latest/downloads/module.json
+https://github.com/tposney/midi-qol-setup-wizard/releases/download/latest-master/module.json
 ```
-
-Or search for "Midi QOL Setup Wizard" in the Foundry module browser.
 
 ## Usage
 
