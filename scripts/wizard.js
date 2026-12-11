@@ -1,5 +1,5 @@
 /**
- * Midi-QOL Setup Wizard (midi-qol 15)
+ * Midi-QOL Setup Wizard (midi-qol 14.20 and later)
  * Modules to install, then midi's own Overview rows (MidiQOL.settings.overview): how automated the table is and
  * which table features are on. The wizard has no list of settings of its own: a row's levels, words and the settings
  * behind them are midi's, and each row opens its section of midi's Table settings for the detail.

@@ -5,14 +5,16 @@
 ## Branches
 
 - `master`: the wizard for midi-qol 14.x (dnd5e 6), with its own steps, presets and setting definitions.
-- `midi-next` (worktree `modulesrc/midi-qol-setup-wizard-next`): the wizard for midi-qol 15. The midi-next test server
+- `midi-next` (worktree `modulesrc/midi-qol-setup-wizard-next`): the wizard for midi-next (first release 14.20.0). The midi-next test server
   (:30004) links `modules/midi-qol-setup-wizard` to this worktree; every other server links to master's directory.
-  module.json's manifest is still the `latest` permalink master releases to: change it before releasing from this branch,
-  or 14.x worlds are offered 2.x.
+  Each branch is its own release line on GitHub (tposney/midi-qol-setup-wizard): `npm run release` writes
+  package/module.json (manifest `releases/download/latest-<releaseLine>/module.json`) and the zip; push a `v<version>`
+  tag and .github/workflows/release.yml makes the version release and updates the line's `latest-<line>` release.
+  midi-next releases are marked prerelease. GitLab is the old home (read-only after the move).
 
 ## Project Context (branch midi-next)
 
-A standalone Foundry VTT module: a step-by-step first set-up of midi-qol 15. It has **no list of midi settings of its
+A standalone Foundry VTT module: a step-by-step first set-up of midi-next (midi-qol 14.20 and later). It has **no list of midi settings of its
 own**. Steps: modules; how automated (midi's profiles and core Overview rows); table features (midi's other Overview
 rows, grouped by the Table settings tab that holds them); apply.
 

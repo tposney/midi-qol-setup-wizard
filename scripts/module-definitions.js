@@ -5,7 +5,7 @@
  */
 export const MODULE_DEFINITIONS = {
   required: [
-    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "15.0.0" },
+    { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "14.20.0" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
     { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "14.6.7" }

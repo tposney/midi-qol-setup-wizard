@@ -1,0 +1,60 @@
+# On a release tag (v<version>): a release for that version with the committed package/module.json and zip (npm run
+# release), and the line's fixed release (latest-<line>, which the manifest URL names) given that module.json. The
+# wizard isn't listed on foundryvtt.com, so nothing is published there.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the manifest
+        id: manifest
+        run: |
+          set -euo pipefail
+          f=package/module.json
+          version=$(jq -r .version $f)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME, but package/module.json is version $version"; exit 1; }
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          manifest=$(jq -r .manifest $f)
+          line_tag=$(basename "$(dirname "$manifest")")
+          [ "$manifest" = "$repo/releases/download/$line_tag/module.json" ] && [ "${line_tag#latest-}" != "$line_tag" ] \
+            || { echo "::error::manifest $manifest is not $repo/releases/download/latest-<line>/module.json"; exit 1; }
+          download=$(jq -r .download $f)
+          zip=$(basename "$download")
+          [ "$download" = "$repo/releases/download/$GITHUB_REF_NAME/$zip" ] || { echo "::error::download $download is not this release's zip"; exit 1; }
+          [ -f "package/$zip" ] || { echo "::error::package/$zip is not committed"; exit 1; }
+          line=${line_tag#latest-}
+          {
+            echo "id=$(jq -r .id $f)"
+            echo "version=$version"
+            echo "line=$line"
+            echo "line_tag=$line_tag"
+            echo "zip=$zip"
+            echo "changelog=$(jq -r ".changelog // \"$repo/blob/$line/Changelog.md\"" $f)"
+            echo "compatibility=$(jq -c .compatibility $f)"
+          } >> "$GITHUB_OUTPUT"
+      - name: Version release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" package/module.json "package/${{ steps.manifest.outputs.zip }}" \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes "Changelog: ${{ steps.manifest.outputs.changelog }}" \
+            ${{ steps.manifest.outputs.line == 'midi-next' && '--prerelease' || '' }}
+      - name: Line release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINE_TAG: ${{ steps.manifest.outputs.line_tag }}
+        run: |
+          gh release view "$LINE_TAG" > /dev/null 2>&1 || gh release create "$LINE_TAG" --target "$GITHUB_SHA" --latest=false \
+            --title "${{ steps.manifest.outputs.line }} line (manifest)" \
+            --notes "Install or update with https://github.com/$GITHUB_REPOSITORY/releases/download/$LINE_TAG/module.json. This release's module.json is replaced by each ${{ steps.manifest.outputs.line }} release."
+          gh release upload "$LINE_TAG" package/module.json --clobber
+

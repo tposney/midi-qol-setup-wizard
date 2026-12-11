@@ -14,16 +14,14 @@ A step-by-step configuration wizard for [midi-qol](https://github.com/tposney/mi
 ## Requirements
 
 - Foundry VTT v14, dnd5e 6.1
-- midi-qol 15 (for midi-qol 14.x use version 1.x of this module)
+- midi-qol 14.20 or later (for earlier midi-qol 14.x use version 1.x of this module)
 
 ## Installation
 
 Install via the Foundry VTT module installer using the manifest URL:
 ```
-https://gitlab.com/tposney/midi-qol-setup-wizard/-/releases/permalink/latest/downloads/module.json
+https://github.com/tposney/midi-qol-setup-wizard/releases/download/latest-midi-next/module.json
 ```
-
-Or search for "Midi QOL Setup Wizard" in the Foundry module browser.
 
 ## Usage
 

@@ -1,8 +1,9 @@
 # Changelog
 
-## v2.0.0 (branch midi-next, for midi-qol 15)
+## v2.0.0 (branch midi-next, for midi-qol 14.20)
 
-- Requires midi-qol 15 and dnd5e 6.1
+- Moved to GitHub: https://github.com/tposney/midi-qol-setup-wizard (releases, issues); updates come from there
+- Requires midi-qol 14.20 and dnd5e 6.1
 - The wizard asks midi-qol's own Overview rows (how automated the table is, then the table features), in midi's words: it has no list of settings of its own. Four steps: modules, how automated, table features, apply
 - A row's button opens its section of midi-qol's Table settings; the last step opens the Table settings and the Player settings
 - Removed: the detailed (expert) settings, the customizations list, export and load (midi-qol's Overview has them), the reset menu (midi-qol's Overview has it), the Cauldron of Plentiful Resources setting warnings (midi-qol's TroubleShooter reports what other modules need), the saved wizard state

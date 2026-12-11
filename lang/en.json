@@ -34,7 +34,7 @@
   "midi-qol-setup-wizard.Modules.RequiredWarning": "Some required modules are not active. Midi-qol may not function correctly.",
   "midi-qol-setup-wizard.Modules.IncompatibleWarning": "These active modules don't work with Midi QOL: {modules}. Deactivate them in Manage Modules.",
   "midi-qol-setup-wizard.Modules.RequiredError.Title": "Required Modules Not Active",
-  "midi-qol-setup-wizard.Modules.RequiredError.Message": "The wizard cannot continue until all required modules are installed and active, Midi QOL 15 or later among them. Enable the required modules listed below, then reload the world.",
+  "midi-qol-setup-wizard.Modules.RequiredError.Message": "The wizard cannot continue until all required modules are installed and active, Midi QOL 14.20 or later among them. Enable the required modules listed below, then reload the world.",
   "midi-qol-setup-wizard.Modules.RecommendedHint": "Recommended for most midi-qol users",
   "midi-qol-setup-wizard.Modules.StronglyRecommendedHint": "Strongly recommended: some of midi-qol's automation needs it",
   "midi-qol-setup-wizard.Modules.ClickToActivate": "Click to activate this module",
