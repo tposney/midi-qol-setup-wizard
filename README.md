@@ -44,7 +44,7 @@ The status of the modules midi-qol needs (socketlib, libWrapper, DAE) and works 
 Pick one of midi-qol's profiles (full automation, players roll, everything by hand), or set each row yourself: the GM's rolls, the players' rolls, hits, saves, damage, effects. This step is enough to start playing.
 
 ### Step 3: Table Features
-The features a table may want, each with its levels: secrecy, concentration, reactions, the action economy, Multiattack, legendary actions, undo, movement, opportunity attacks, interactions, click to attack, flanking, active defence. Each row's button opens its settings in midi-qol's Table settings.
+The features a table may want, each with its levels: secrecy, concentration, reactions, the action economy, Multiattack, legendary actions, undo, movement, opportunity attacks, generic actions, click to attack, flanking, active defence. Each row's button opens its settings in midi-qol's Table settings.
 
 ### Step 4: Apply
 Lists what will change. Nothing is changed until you apply. From here you can open midi-qol's Table settings and Player settings.
