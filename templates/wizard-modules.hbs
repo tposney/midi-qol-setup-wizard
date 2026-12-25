@@ -1,46 +1,22 @@
-{{!--
-  Modules list step - displays categorized list of midi-qol related modules
-
-  Uses partials:
-  - module-section: renders a category with header and module list
-  - module-item: renders individual module with status, info, and badge
---}}
+{{!-- The modules step: what needs attention first, then each kind of module, closed unless it holds a problem --}}
 <section class="wizard-modules">
-
-  {{!-- ============================================== --}}
-  {{!-- Error/Warning Messages                        --}}
-  {{!-- ============================================== --}}
-
-  {{#unless requiredModulesActive}}
-  <div class="wizard-modules-error">
-    <i class="fas fa-ban"></i>
-    <div class="error-content">
-      <strong>{{localize "midi-qol-setup-wizard.Modules.RequiredError.Title"}}</strong>
-      <p>{{localize "midi-qol-setup-wizard.Modules.RequiredError.Message"}}</p>
-    </div>
+  {{#if modules.problems.length}}
+  <div class="wizard-modules-problems">
+    <strong><i class="fas fa-triangle-exclamation"></i> {{localize "midi-qol-setup-wizard.Modules.NeedsAttention"}}</strong>
+    <ul>{{#each modules.problems}}<li>{{this}}</li>{{/each}}</ul>
+    {{#unless requiredModulesActive}}<p>{{localize "midi-qol-setup-wizard.Modules.RequiredError.Message"}}</p>{{/unless}}
   </div>
   {{else}}
-    {{#unless modules.allRequiredActive}}
-    <div class="wizard-modules-warning">
-      <i class="fas fa-exclamation-triangle"></i>
-      {{localize "midi-qol-setup-wizard.Modules.RequiredWarning"}}
-    </div>
-    {{/unless}}
-  {{/unless}}
-
-  {{#if modules.incompatible}}
-  <div class="wizard-modules-warning">
-    <i class="fas fa-exclamation-triangle"></i>
-    {{modules.incompatible}}
-  </div>
+  <div class="wizard-modules-ok"><i class="fas fa-circle-check"></i> {{localize "midi-qol-setup-wizard.Modules.AllGood"}}</div>
   {{/if}}
 
-  {{!-- ============================================== --}}
-  {{!-- Module Sections                               --}}
-  {{!-- ============================================== --}}
-
   {{#each modules.sections}}
-  {{> "midi-qol-setup-wizard.module-section"}}
+  <details class="wizard-modules-section{{#if required}} required{{/if}}" data-section-key="{{key}}"{{#if open}} open{{/if}}>
+    <summary class="modules-section-title"><i class="{{icon}}"></i> {{localize titleKey}} <span class="modules-section-count">{{count}}</span></summary>
+    {{#if hintKey}}<p class="modules-section-hint">{{localize hintKey}}</p>{{/if}}
+    <div class="modules-list">
+      {{#each modules}}{{> "midi-qol-setup-wizard.module-item"}}{{/each}}
+    </div>
+  </details>
   {{/each}}
-
 </section>

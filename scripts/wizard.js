@@ -1,14 +1,14 @@
 /**
  * Midi-QOL Setup Wizard (midi-qol 14.20 and later)
- * Modules to install, then midi's own Overview rows (MidiQOL.settings.overview): how automated the table is and
- * which table features are on. The wizard has no list of settings of its own: a row's levels, words and the settings
- * behind them are midi's, and each row opens its section of midi's Table settings for the detail.
+ * midi's own Overview rows (MidiQOL.settings.overview): how automated the table is and which table features are on;
+ * then the modules midi works with (problems first), and what to do next. The wizard has no list of settings of its
+ * own: a row's levels, words, hints and the settings behind them are midi's, and each row opens its section of midi's
+ * Table settings for the detail. Choices are applied from the footer, on any step.
  */
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
 import { MODULE_DEFINITIONS, INCOMPATIBLE_MODULES } from "./module-definitions.js";
-import { registerTour, startTour } from "./wizard-tour.js";
 
 const MODULE_ID = "midi-qol-setup-wizard";
 const L = key => game.i18n.localize(`${MODULE_ID}.${key}`);
@@ -30,8 +30,11 @@ const MODULE_SECTIONS = [
   { key: "optional", icon: "fas fa-puzzle-piece", titleKey: "midi-qol-setup-wizard.Modules.Optional" }
 ];
 
-const STEPS = ["modules", "automation", "features", "finish"];
+const STEPS = ["automation", "features", "modules", "finish"];
 const STEP_KEY = { modules: "Modules", automation: "Automation", features: "Features", finish: "Finish" };
+const MODULES_STEP = STEPS.indexOf("modules");
+/** A lang key's text, or nothing when no lang file has it (a hint on a midi that has none) */
+const optional = key => key && game.i18n.has(key) ? game.i18n.localize(key) : "";
 
 /** Whether a module's installed version meets its minimum (no minimum: any version) */
 const meetsMin = (mod, version) => !mod.minVersion || !foundry.utils.isNewerVersion(mod.minVersion, version || "0.0.0");
@@ -44,12 +47,16 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The level chosen for each feature that has one; a feature at no level (custom) has none until one is picked */
   #levels = {};
   #requiredModulesActive = true;
+  /** The module sections opened or closed by hand, by key (others: open when they hold a problem) */
+  #sectionsOpen = {};
   #settingsHookId = null;
   #promptedModuleChanges = null; // The pending changes the user last declined to reload for
 
   constructor(options = {}) {
     super(options);
     this.#requiredModulesActive = this.#checkRequiredModules();
+    // Nothing can be set until the required modules are active: start where they are listed
+    if (!this.#requiredModulesActive) this.#currentStep = MODULES_STEP;
     this.#readLevels();
     // midi fires this when its settings are replaced (import, reset): start again from them unless choices are pending
     this.#settingsHookId = Hooks.on("midi-qol.ConfigSettingsChanged", () => {
@@ -68,11 +75,13 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       resizable: true
     },
     position: {
-      width: 650,
-      height: 700
+      width: 680,
+      height: 760
     },
     actions: {
       navigate: MidiSetupWizard.#onNavigate,
+      goto: MidiSetupWizard.#onGoto,
+      closeWizard: MidiSetupWizard.#onClose,
       toggleModule: MidiSetupWizard.#onToggleModule,
       openSection: MidiSetupWizard.#onOpenSection,
       openPlayerSettings: MidiSetupWizard.#onOpenPlayerSettings,
@@ -83,8 +92,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   static PARTS = {
     wizard: {
       template: "modules/midi-qol-setup-wizard/templates/wizard.hbs",
-      // The part's root (.wizard-container) scrolls: "" keeps its position across re-renders
-      scrollable: [""]
+      scrollable: [".wizard-body"]
     }
   };
 
@@ -127,6 +135,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         installed,
         outdated,
         isRequired,
+        minVersion: mod.minVersion,
         recommended: !!mod.recommended,
         stronglyRecommended: mod.recommended === "strongly",
         statusIcon: isRequired && status.requiredIcon || status.icon,
@@ -140,17 +149,22 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const incompatible = INCOMPATIBLE_MODULES
       .filter(id => game.modules.get(id)?.active && this.#getEffectiveModuleState(id))
       .map(id => game.modules.get(id).title);
-    return {
-      sections: MODULE_SECTIONS.map(({ key, ...section }) => ({
-        ...section,
-        required: key === "required",
-        modules: MODULE_DEFINITIONS[key].map(m => buildModuleData(m, key === "required")).sort((a, b) => a.name.localeCompare(b.name))
-      })),
-      allRequiredActive: this.#checkRequiredModules(),
-      incompatible: incompatible.length
-        ? game.i18n.format("midi-qol-setup-wizard.Modules.IncompatibleWarning", { modules: incompatible.join(", ") })
-        : ""
-    };
+    const sections = MODULE_SECTIONS.map(({ key, ...section }) => {
+      const modules = MODULE_DEFINITIONS[key].map(m => buildModuleData(m, key === "required"))
+        // Installed ones first: they are the ones that can be turned on here
+        .sort((a, b) => Number(b.installed) - Number(a.installed) || a.name.localeCompare(b.name));
+      const problems = modules.filter(m => key === "required" ? !m.active || m.outdated : m.active && m.outdated);
+      return {
+        ...section, key, modules, problems, required: key === "required",
+        open: this.#sectionsOpen[key] ?? problems.length > 0,
+        count: game.i18n.format("midi-qol-setup-wizard.Modules.Count", { active: modules.filter(m => m.active).length, total: modules.length })
+      };
+    });
+    const problems = sections.flatMap(section => section.problems.map(m => game.i18n.format(
+      `midi-qol-setup-wizard.Modules.Problem.${m.outdated ? "Outdated" : m.installed ? "Inactive" : "Missing"}`, { module: m.name, version: m.minVersion ?? "" })));
+    if (!overview()) problems.unshift(L("Modules.Problem.NoOverview"));
+    if (incompatible.length) problems.push(game.i18n.format("midi-qol-setup-wizard.Modules.IncompatibleWarning", { modules: incompatible.join(", ") }));
+    return { sections, problems };
   }
 
   static async #onToggleModule(event, target) {
@@ -235,6 +249,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       id: feature.id,
       label: game.i18n.localize(feature.label),
+      hint: optional(feature.hint),
       section: feature.section,
       custom: !chosen,
       changed: !!chosen && chosen !== feature.level,
@@ -245,7 +260,7 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   /** midi's profiles: a level for each core row; the one the chosen levels match is selected */
   #profiles() {
     return (overview()?.profiles() ?? []).map(p => ({
-      id: p.id, label: game.i18n.localize(p.label),
+      id: p.id, label: game.i18n.localize(p.label), hint: optional(p.hint),
       selected: Object.entries(p.levels).every(([featureId, levelId]) => this.#levels[featureId] === levelId)
     }));
   }
@@ -261,39 +276,44 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const step = this.#step;
-    const stepTitle = index => L(`Steps.${STEP_KEY[STEPS[index]]}.Title`);
     const features = this.#features();
     const profiles = this.#profiles();
-    // The table features under the name of the Table settings tab that holds them
-    const groups = [];
-    for (const feature of features.filter(f => !f.core)) {
-      const tab = feature.section.split(":")[0];
-      let group = groups.find(g => g.tab === tab);
-      if (!group) groups.push(group = { tab, label: game.i18n.localize(`midi-qol.Config.Tabs.${tab}`), rows: [] });
-      group.rows.push(this.#row(feature));
-    }
+    const modules = this.#buildModulesData();
+    const changes = this.#changes();
+    const last = this.#currentStep === STEPS.length - 1;
     return {
       ...context,
-      currentStep: this.#currentStep + 1,
-      totalSteps: STEPS.length,
-      progressPercent: Math.round((this.#currentStep + 1) / STEPS.length * 100),
+      steps: STEPS.map((id, index) => ({
+        index, number: index + 1, title: L(`Steps.${STEP_KEY[id]}.Title`), current: index === this.#currentStep,
+        disabled: !this.#requiredModulesActive && id !== "modules",
+        badge: id === "modules" && modules.problems.length ? modules.problems.length : ""
+      })),
+      step: { id: step, title: L(`Steps.${STEP_KEY[step]}.Title`), description: L(`Steps.${STEP_KEY[step]}.Description`) },
       isFirstStep: this.#currentStep === 0,
-      isLastStep: this.#currentStep === STEPS.length - 1 || !this.#requiredModulesActive,
-      prevStepLabel: this.#currentStep > 0 ? stepTitle(this.#currentStep - 1) : "",
-      nextStepLabel: this.#currentStep < STEPS.length - 1 ? stepTitle(this.#currentStep + 1) : "",
-      step: { id: step, title: stepTitle(this.#currentStep), description: L(`Steps.${STEP_KEY[step]}.Description`) },
+      isLastStep: last,
+      canGoOn: !last && this.#requiredModulesActive,
       isModulesStep: step === "modules",
       isAutomationStep: step === "automation",
       isFeaturesStep: step === "features",
       isFinishStep: step === "finish",
+      hasRows: step === "automation" || step === "features",
       requiredModulesActive: this.#requiredModulesActive,
-      modules: step === "modules" ? this.#buildModulesData() : undefined,
+      modules,
+      modulesStep: MODULES_STEP,
       profiles,
       noProfile: !profiles.some(p => p.selected),
       coreRows: features.filter(f => f.core).map(f => this.#row(f)),
-      groups,
-      changes: this.#changes()
+      featureRows: features.filter(f => !f.core).map(f => this.#row(f)),
+      changes,
+      changeCount: changes.length ? game.i18n.format("midi-qol-setup-wizard.Changes", { n: changes.length }) : ""
     };
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    // A section opened or closed by hand stays so across re-renders
+    for (const details of this.element.querySelectorAll("details[data-section-key]"))
+      details.addEventListener("toggle", () => { this.#sectionsOpen[details.dataset.sectionKey] = details.open; });
   }
 
   // ============================================
@@ -311,17 +331,32 @@ export class MidiSetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onNavigate(event, target) {
-    const next = this.#currentStep + Number(target.dataset.direction);
-    if (next < 0 || next >= STEPS.length) return;
-    if (!this.#requiredModulesActive && next > 0) return;
+  static #onNavigate(event, target) {
+    return this.#goto(this.#currentStep + Number(target.dataset.direction));
+  }
+
+  static #onGoto(event, target) {
+    return this.#goto(Number(target.dataset.step));
+  }
+
+  static #onClose() {
+    return this.close();
+  }
+
+  async #goto(next) {
+    if (!(next >= 0 && next < STEPS.length) || next === this.#currentStep) return;
+    if (!this.#requiredModulesActive && STEPS[next] !== "modules") return;
     if (this.#step === "modules" && !await this.#promptModuleReload()) return;
     this.#currentStep = next;
     this.render();
   }
 
-  static #onOpenSection(event, target) {
-    overview()?.open(target.dataset.section);
+  /** midi's Table settings at the section, beside the wizard when there is room (else where it opens) */
+  static async #onOpenSection(event, target) {
+    await overview()?.open(target.dataset.section);
+    const panel = [...foundry.applications.instances.values()].filter(app => app.constructor.name === "ConfigPanel" && app.rendered).at(-1);
+    const left = this.position.left + this.position.width + 8;
+    if (panel && left + panel.position.width <= window.innerWidth) panel.setPosition({ left });
   }
 
   static #onOpenPlayerSettings() {
@@ -410,20 +445,16 @@ Hooks.once("init", async () => {
     restricted: true
   });
 
-  const partials = ["wizard-modules", "partials/wizard-header", "partials/wizard-row", "partials/module-section", "partials/module-item"];
-  await Promise.all([
-    foundry.applications.handlebars.loadTemplates(Object.fromEntries(partials.map(path =>
-      [`${MODULE_ID}.${path.split("/").pop()}`, `modules/${MODULE_ID}/templates/${path}.hbs`]))),
-    registerTour(openWizard)
-  ]);
+  const partials = ["wizard-modules", "partials/wizard-row", "partials/module-item"];
+  await foundry.applications.handlebars.loadTemplates(Object.fromEntries(partials.map(path =>
+    [`${MODULE_ID}.${path.split("/").pop()}`, `modules/${MODULE_ID}/templates/${path}.hbs`])));
 });
 
 Hooks.once("ready", async () => {
   if (!game.user.isGM || game.settings.get(MODULE_ID, "hasRunWizard")) return;
   // Shown once, whether or not settings are applied
   await game.settings.set(MODULE_ID, "hasRunWizard", true);
-  if (game.tours.get(`${MODULE_ID}.wizard-tour`)) startTour();
-  else openWizard();
+  openWizard();
 });
 
 Hooks.on("midi-qol-setup-wizard.launch", () => openWizard());

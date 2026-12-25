@@ -1,50 +1,87 @@
-<div class="wizard-container scrollable">
-  {{> "midi-qol-setup-wizard.wizard-header"}}
+<div class="wizard-container">
+  {{!-- The steps: any can be opened at any time --}}
+  <nav class="wizard-steps">
+    {{#each steps}}
+    <button type="button" class="wizard-step{{#if current}} current{{/if}}" data-action="goto" data-step="{{index}}"{{#if disabled}} disabled{{/if}}>
+      <span class="wizard-step-number">{{number}}</span> {{title}}{{#if badge}} <span class="wizard-step-badge">{{badge}}</span>{{/if}}
+    </button>
+    {{/each}}
+  </nav>
 
-  {{#if isModulesStep}}
-  {{> "midi-qol-setup-wizard.wizard-modules"}}
-  {{/if}}
+  <div class="wizard-body scrollable">
+    <header class="wizard-header">
+      <h2>{{step.title}}</h2>
+      <p class="wizard-description">{{step.description}}</p>
+      {{#if hasRows}}<p class="wizard-hint">{{localize "midi-qol-setup-wizard.DetailsHint"}}</p>{{/if}}
+    </header>
 
-  {{#if isAutomationStep}}
-  <section class="wizard-box wizard-profile">
-    <div class="form-group">
-      <label>{{localize "midi-qol-setup-wizard.AutomationLevel"}}</label>
-      <select name="profile">
-        {{#if noProfile}}<option value="" selected>{{localize "midi-qol-setup-wizard.Custom"}}</option>{{/if}}
-        {{#each profiles}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-    </div>
-  </section>
-  <section class="wizard-box wizard-features">
-    {{#each coreRows}}{{> "midi-qol-setup-wizard.wizard-row"}}{{/each}}
-  </section>
-  {{/if}}
-
-  {{#if isFeaturesStep}}
-  {{#each groups}}
-  <section class="wizard-box wizard-features">
-    <h3>{{label}}</h3>
-    {{#each rows}}{{> "midi-qol-setup-wizard.wizard-row"}}{{/each}}
-  </section>
-  {{/each}}
-  {{/if}}
-
-  {{#if isFinishStep}}
-  <section class="wizard-box wizard-finish">
-    {{#if changes.length}}
-    <table class="wizard-apply-changes">
-      <thead><tr><th>{{localize "midi-qol-setup-wizard.ConfirmApply.Setting"}}</th><th>{{localize "midi-qol-setup-wizard.ConfirmApply.Current"}}</th><th>{{localize "midi-qol-setup-wizard.ConfirmApply.New"}}</th></tr></thead>
-      <tbody>{{#each changes}}<tr><td>{{label}}</td><td>{{from}}</td><td>{{to}}</td></tr>{{/each}}</tbody>
-    </table>
-    <button type="button" class="wizard-apply-btn" data-action="apply"><i class="fas fa-check"></i> {{localize "midi-qol-setup-wizard.ConfirmApply.Apply"}}</button>
-    {{else}}
-    <p>{{localize "midi-qol-setup-wizard.ConfirmApply.NoChanges"}}</p>
+    {{#if isAutomationStep}}
+    <section class="wizard-profiles">
+      {{#each profiles}}
+      <label class="wizard-profile{{#if selected}} selected{{/if}}">
+        <input type="radio" name="profile" value="{{id}}"{{#if selected}} checked{{/if}}>
+        <span class="wizard-profile-text"><strong>{{label}}</strong><span class="wizard-hint">{{hint}}</span></span>
+      </label>
+      {{/each}}
+      {{#if noProfile}}<p class="wizard-hint wizard-no-profile">{{localize "midi-qol-setup-wizard.NoProfile"}}</p>{{/if}}
+    </section>
+    <section class="wizard-box wizard-features">
+      <h3>{{localize "midi-qol-setup-wizard.EachPart"}}</h3>
+      {{#each coreRows}}{{> "midi-qol-setup-wizard.wizard-row"}}{{/each}}
+    </section>
     {{/if}}
-  </section>
-  <section class="wizard-box wizard-next-steps">
-    <p>{{localize "midi-qol-setup-wizard.Steps.Finish.More"}}</p>
-    <button type="button" data-action="openSection"><i class="fas fa-dice-d20"></i> {{localize "midi-qol-setup-wizard.Steps.Finish.TableSettings"}}</button>
-    <button type="button" data-action="openPlayerSettings"><i class="fas fa-users-gear"></i> {{localize "midi-qol-setup-wizard.Steps.Finish.PlayerSettings"}}</button>
-  </section>
-  {{/if}}
+
+    {{#if isFeaturesStep}}
+    <section class="wizard-box wizard-features">
+      {{#each featureRows}}{{> "midi-qol-setup-wizard.wizard-row"}}{{/each}}
+    </section>
+    {{/if}}
+
+    {{#if isModulesStep}}
+    {{> "midi-qol-setup-wizard.wizard-modules"}}
+    {{/if}}
+
+    {{#if isFinishStep}}
+    <section class="wizard-next-steps">
+      {{#if changes.length}}
+      <div class="wizard-next-step warning"><i class="fas fa-triangle-exclamation"></i>
+        <span class="wizard-next-text"><strong>{{changeCount}}</strong><span class="wizard-hint">{{localize "midi-qol-setup-wizard.Steps.Finish.NotApplied"}}</span></span>
+      </div>
+      {{/if}}
+      <div class="wizard-next-step"><i class="fas fa-swords"></i>
+        <span class="wizard-next-text"><strong>{{localize "midi-qol-setup-wizard.Steps.Finish.Try.Title"}}</strong><span class="wizard-hint">{{localize "midi-qol-setup-wizard.Steps.Finish.Try.Hint"}}</span></span>
+      </div>
+      <div class="wizard-next-step"><i class="fas fa-users-gear"></i>
+        <span class="wizard-next-text"><strong>{{localize "midi-qol-setup-wizard.Steps.Finish.Player.Title"}}</strong><span class="wizard-hint">{{localize "midi-qol-setup-wizard.Steps.Finish.Player.Hint"}}</span></span>
+        <button type="button" data-action="openPlayerSettings">{{localize "midi-qol-setup-wizard.Open"}}</button>
+      </div>
+      <div class="wizard-next-step"><i class="fas fa-dice-d20"></i>
+        <span class="wizard-next-text"><strong>{{localize "midi-qol-setup-wizard.Steps.Finish.Table.Title"}}</strong><span class="wizard-hint">{{localize "midi-qol-setup-wizard.Steps.Finish.Table.Hint"}}</span></span>
+        <button type="button" data-action="openSection">{{localize "midi-qol-setup-wizard.Open"}}</button>
+      </div>
+      <div class="wizard-next-step"><i class="fas fa-cubes"></i>
+        <span class="wizard-next-text"><strong>{{localize "midi-qol-setup-wizard.Steps.Finish.Companions.Title"}}</strong><span class="wizard-hint">{{localize "midi-qol-setup-wizard.Steps.Finish.Companions.Hint"}}</span></span>
+        <button type="button" data-action="goto" data-step="{{modulesStep}}">{{localize "midi-qol-setup-wizard.Steps.Modules.Title"}}</button>
+      </div>
+    </section>
+    {{/if}}
+  </div>
+
+  {{!-- Always there: where the wizard is, what is waiting to be applied --}}
+  <footer class="wizard-footer">
+    <button type="button" class="wizard-prev" data-action="navigate" data-direction="-1"{{#if isFirstStep}} disabled{{/if}}><i class="fas fa-chevron-left"></i> {{localize "midi-qol-setup-wizard.Back"}}</button>
+    <div class="wizard-pending">
+      {{#if changes.length}}
+      <span>{{changeCount}}</span>
+      <button type="button" class="wizard-apply-btn" data-action="apply"><i class="fas fa-check"></i> {{localize "midi-qol-setup-wizard.ConfirmApply.Apply"}}</button>
+      {{else}}
+      <span class="wizard-hint">{{localize "midi-qol-setup-wizard.NoChanges"}}</span>
+      {{/if}}
+    </div>
+    {{#if isLastStep}}
+    <button type="button" class="wizard-next" data-action="closeWizard">{{localize "midi-qol-setup-wizard.Done"}} <i class="fas fa-check"></i></button>
+    {{else}}
+    <button type="button" class="wizard-next" data-action="navigate" data-direction="1"{{#unless canGoOn}} disabled{{/unless}}>{{localize "midi-qol-setup-wizard.Next"}} <i class="fas fa-chevron-right"></i></button>
+    {{/if}}
+  </footer>
 </div>

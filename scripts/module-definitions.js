@@ -50,7 +50,6 @@ export const MODULE_DEFINITIONS = {
     { id: "tokencover", name: "Alternative Token Cover", description: "midi-qol-setup-wizard.Modules.tokencover", minVersion: "0.6.0" }
   ],
   optional: [
-    { id: "levels", name: "Levels", description: "midi-qol-setup-wizard.Modules.levels", minVersion: "6.0.0" },
     { id: "levelsvolumetrictemplates", name: "Levels Volumetric Templates", description: "midi-qol-setup-wizard.Modules.levelsvolumetrictemplates" },
     { id: "walledtemplates", name: "Walled Templates", description: "midi-qol-setup-wizard.Modules.walledtemplates" },
     { id: "perceptive", name: "Perceptive", description: "midi-qol-setup-wizard.Modules.perceptive", minVersion: "3.2.1" },

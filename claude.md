@@ -15,12 +15,14 @@
 ## Project Context (branch midi-next)
 
 A standalone Foundry VTT module: a step-by-step first set-up of midi-next (midi-qol 14.20 and later). It has **no list of midi settings of its
-own**. Steps: modules; how automated (midi's profiles and core Overview rows); table features (midi's other Overview
-rows, grouped by the Table settings tab that holds them); apply.
+own**. Steps (a step list across the top, any step at any time): how automated (midi's profiles as choices with their
+hints, and the core Overview rows); table features (midi's other Overview rows, each with its hint); modules (problems
+first, each kind a group that opens); what next. Apply is in the footer on every step. There is no tour.
 
 - Rows, levels, labels and the settings behind them come from `MidiQOL.settings.overview` (midi-next
   `src/module/lib/settingsOverview.ts`, declared in `lib/settingsFeatures.ts`): `features()`, `profiles()`,
-  `apply({ featureId: levelId })`, `open("<tab>:<section>")`. A new feature in midi appears here without a change.
+  `apply({ featureId: levelId })`, `open("<tab>:<section>")`. A feature and a profile carry a `hint` lang key
+  (midi 14.20.0; shown when the lang file has it). A new feature in midi appears here without a change.
 - Detail is edited in midi's Table settings (a row's button opens its section), never in the wizard.
 - Check midi against `/home/timp/foundry-data/foundryalpha/Data/modulesrc/midi-qol-next`.
 
@@ -28,7 +30,6 @@ rows, grouped by the Table settings tab that holds them); apply.
 
 - `scripts/wizard.js` - the ApplicationV2 wizard
 - `scripts/module-definitions.js` - the modules step's lists and minimum versions
-- `scripts/wizard-tour.js`, `tours/wizard-tour.json` - the tour
 - `templates/wizard.hbs`, `templates/partials/wizard-row.hbs` (a feature row), `templates/wizard-modules.hbs`
 - `styles/wizard.css`, `lang/en.json`
 
