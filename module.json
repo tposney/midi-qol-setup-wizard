@@ -4,8 +4,8 @@
   "description": "A step-by-step wizard to guide users through midi-qol configuration",
   "version": "14.20.0",
   "compatibility": {
-    "minimum": "14.369",
-    "verified": "14.369",
+    "minimum": "14.371",
+    "verified": "14.371",
     "maximum": "14"
   },
   "relationships": {

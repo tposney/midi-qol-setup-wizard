@@ -22,7 +22,8 @@ const MODULE_STATUS = {
 
 const MODULE_SECTIONS = [
   { key: "required", icon: "fas fa-exclamation-circle", titleKey: "midi-qol-setup-wizard.Modules.Required" },
-  { key: "featureSupport", icon: "fas fa-cogs", titleKey: "midi-qol-setup-wizard.Modules.FeatureSupport", hintKey: "midi-qol-setup-wizard.Modules.FeatureSupportHint" },
+  { key: "companions", icon: "fas fa-cubes", titleKey: "midi-qol-setup-wizard.Modules.Companions", hintKey: "midi-qol-setup-wizard.Modules.CompanionsHint" },
+  { key: "featureSupport", icon: "fas fa-cogs", titleKey: "midi-qol-setup-wizard.Modules.FeatureSupport" },
   { key: "automationLibraries", icon: "fas fa-book-open", titleKey: "midi-qol-setup-wizard.Modules.AutomationLibraries" },
   { key: "savingThrows", icon: "fas fa-dice-d20", titleKey: "midi-qol-setup-wizard.Modules.SavingThrows" },
   { key: "cover", icon: "fas fa-shield-alt", titleKey: "midi-qol-setup-wizard.Modules.Cover" },

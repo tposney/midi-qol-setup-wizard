@@ -8,7 +8,16 @@ export const MODULE_DEFINITIONS = {
     { id: "midi-qol", name: "Midi QOL", description: "midi-qol-setup-wizard.Modules.midi-qol", minVersion: "14.20.0" },
     { id: "socketlib", name: "socketlib", description: "midi-qol-setup-wizard.Modules.socketlib" },
     { id: "lib-wrapper", name: "libWrapper", description: "midi-qol-setup-wizard.Modules.lib-wrapper", minVersion: "1.3.5" },
-    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "14.6.7" }
+    { id: "dae", name: "Dynamic Active Effects", description: "midi-qol-setup-wizard.Modules.dae", minVersion: "14.6.12" }
+  ],
+  companions: [
+    { id: "midi-qol-content", name: "Midi QOL Content", description: "midi-qol-setup-wizard.Modules.midi-qol-content", minVersion: "14.20.0", recommended: true },
+    { id: "midi-qol-editor", name: "Midi QOL Editor", description: "midi-qol-setup-wizard.Modules.midi-qol-editor", minVersion: "14.20.0" },
+    { id: "midi-qol-world", name: "Midi QOL World", description: "midi-qol-setup-wizard.Modules.midi-qol-world", minVersion: "14.20.0" },
+    { id: "midi-das-hud", name: "Midi QOL DAS HUD", description: "midi-qol-setup-wizard.Modules.midi-das-hud", minVersion: "14.20.0" },
+    { id: "midi-roll-stats", name: "Midi QOL Roll Statistics", description: "midi-qol-setup-wizard.Modules.midi-roll-stats", minVersion: "14.20.0" },
+    { id: "encounter-chronicle", name: "Encounter Chronicle", description: "midi-qol-setup-wizard.Modules.encounter-chronicle" },
+    { id: "readied-actions", name: "Readied Actions", description: "midi-qol-setup-wizard.Modules.readied-actions" }
   ],
   featureSupport: [
     { id: "chatlog-prune", name: "Chat Log Prune", description: "midi-qol-setup-wizard.Modules.chatlog-prune", minVersion: "1.0.1", recommended: true },
@@ -23,8 +32,8 @@ export const MODULE_DEFINITIONS = {
     { id: "tidy5e-sheet", name: "Tidy 5e Sheet", description: "midi-qol-setup-wizard.Modules.tidy5e-sheet", minVersion: "10.0.0" }
   ],
   automationLibraries: [
-    { id: "cat", name: "Coven's Automation Toolkit", description: "midi-qol-setup-wizard.Modules.cat", minVersion: "0.1.3", recommended: "strongly" },
-    { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "2.0.0" },
+    { id: "cat", name: "Coven's Automation Toolkit", description: "midi-qol-setup-wizard.Modules.cat", minVersion: "0.1.11", recommended: "strongly" },
+    { id: "chris-premades", name: "Cauldron of Plentiful Resources", description: "midi-qol-setup-wizard.Modules.chris-premades", minVersion: "2.1.11" },
     { id: "ddb-importer", name: "D&D Beyond Importer", description: "midi-qol-setup-wizard.Modules.ddb-importer" },
     { id: "gambits-premades", name: "Gambit's Premades", description: "midi-qol-setup-wizard.Modules.gambits-premades", minVersion: "2.0.1" },
     { id: "midi-item-showcase-community", name: "Midi Item Showcase", description: "midi-qol-setup-wizard.Modules.midi-item-showcase-community", minVersion: "1.5" },

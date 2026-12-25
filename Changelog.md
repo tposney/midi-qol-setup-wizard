@@ -10,7 +10,7 @@
 - Wizard event handling uses ApplicationV2 actions and form change handling
 - Coven's Automation Toolkit (CAT) listed as strongly recommended (automation libraries); Sequencer listed; Active Auras and Simbul's Cover Calculator removed
 - README: midi-qol link on GitHub (midi-qol moved there)
-- Module minimums follow midi-qol's: AutoCover (Levels Auto Cover) 5.0.1, DAE 14.6.7, CAT 0.1.3, Cauldron of Plentiful Resources 2.0.0
+- Module minimums follow midi-qol's: AutoCover (Levels Auto Cover) 5.0.1, DAE 14.6.12, CAT 0.1.11, Cauldron of Plentiful Resources 2.1.11
 - New settings: Apply condition rules and Enforce death saves (Other), Save summary style and Chat card summaries (Saves), Show attack roll details (Display), Flanking requires target can sense flanker (Check Hits)
 - Active modules midi-qol lists as incompatible are warned about on the modules step
 - Activating a module warns about the modules it needs that aren't active
